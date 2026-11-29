@@ -8,6 +8,8 @@ import { fetchCart } from "@/redux/slices/cartSlice";
 import { DisplayPriceInBdt } from "@/utils/DisplayPriceInBdt";
 import toast from "react-hot-toast";
 import LocationSelect from "../../components/UI/LocationSelect";
+import { useTranslation } from "@/i18n/useTranslation";
+import { TranslationKey } from "@/i18n/translations";
 
 interface FormData {
   firstName: string;
@@ -28,14 +30,15 @@ const FREE_DELIVERY_THRESHOLD = 3000;
 const DELIVERY_COST_DHAKA = 70;
 const DELIVERY_COST_OUTSIDE = 130;
 
-const PAY_METHODS: { value: PayMethod; label: string; note: string }[] = [
-  { value: "COD", label: "Cash on delivery", note: "Pay the courier when your parcel arrives." },
-  { value: "BKASH", label: "bKash", note: "Send payment, then enter the transaction ID." },
-  { value: "NAGAD", label: "Nagad", note: "Send payment, then enter the transaction ID." },
+const PAY_METHODS: { value: PayMethod; labelKey: TranslationKey; noteKey: TranslationKey }[] = [
+  { value: "COD", labelKey: "checkout.cashOnDelivery", noteKey: "checkout.cashOnDeliveryNote" },
+  { value: "BKASH", labelKey: "checkout.bkash", noteKey: "checkout.mfsNote" },
+  { value: "NAGAD", labelKey: "checkout.nagad", noteKey: "checkout.mfsNote" },
   // { value: "CARD", label: "Pay by card", note: "Secure card payment via Stripe." },
 ];
 
 const CheckoutPage = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();
   const { cart, status: cartStatus } = useSelector((state: RootState) => state.cartSlice);
@@ -102,11 +105,11 @@ const CheckoutPage = () => {
     e.preventDefault();
     const { firstName, email, phone, addressLine, city, district, union, pincode } = form;
     if (!firstName || !email || !phone || !addressLine || !city || !district) {
-      toast.error("Please fill in your contact and delivery details");
+      toast.error(t('checkout.fillContactDelivery'));
       return;
     }
     if ((payMethod === "BKASH" || payMethod === "NAGAD") && (!mfsNumber || !mfsTxnId)) {
-      toast.error("Please enter the number you paid from and the transaction ID");
+      toast.error(t('checkout.fillMfsDetails'));
       return;
     }
     const shippingAddress = `${addressLine}${union ? `, ${union}` : ""}, ${city}, ${district}${pincode ? `, ${pincode}` : ""}, Bangladesh`;
@@ -135,12 +138,12 @@ const CheckoutPage = () => {
                 : undefined,
           })
         ).unwrap();
-        toast.success("Your order has been placed!");
+        toast.success(t('checkout.orderPlaced'));
         dispatch(fetchCart());
         router.push("/order/success");
       // }
     } catch (err: any) {
-      toast.error(err?.message || err || "Failed to place order");
+      toast.error(err?.message || err || t('checkout.orderFailed'));
     } finally {
       setIsSubmitting(false);
     }
@@ -149,8 +152,8 @@ const CheckoutPage = () => {
   if (!cart || cart.items.length === 0) {
     return (
       <div className="text-center py-24 bg-background">
-        <p className="text-foreground font-light">Your bag is empty.</p>
-        <a href="/products" className="text-secondary font-medium underline mt-2 inline-block">Continue shopping</a>
+        <p className="text-foreground font-light">{t('checkout.bagEmpty')}</p>
+        <a href="/products" className="text-secondary font-medium underline mt-2 inline-block">{t('common.continueShopping')}</a>
       </div>
     );
   }
@@ -168,42 +171,42 @@ const CheckoutPage = () => {
 
   const fieldCls = "border border-primary-hover bg-white px-4 py-3.5 text-sm font-light outline-none focus:border-secondary w-full";
   const busy = isSubmitting || orderStatus === "loading";
-  const ctaLabel = busy ? "Processing…" :  `PLACE ORDER — ${DisplayPriceInBdt(grandTotal)}`;
+  const ctaLabel = busy ? t('common.processing') :  `${t('checkout.placeOrder')} — ${DisplayPriceInBdt(grandTotal)}`;
 
   return (
     <section className="bg-background min-h-screen py-10">
       <div className="container mx-auto px-6">
-        <h1 className="font-secondary text-4xl text-title">Checkout</h1>
+        <h1 className="font-secondary text-4xl text-title">{t('checkout.title')}</h1>
 
         <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-[1fr_330px] gap-10 mt-8 items-start">
           <div className="min-w-0 flex flex-col gap-9">
             <div>
-              <div className="text-[11px] tracking-[.2em] text-title border-b border-secondary pb-2.5">CONTACT</div>
+              <div className="text-[11px] tracking-[.2em] text-title border-b border-secondary pb-2.5">{t('checkout.contact')}</div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-4">
-                <input name="firstName" placeholder="Full name" value={form.firstName} onChange={handleInputChange} required className={`${fieldCls} sm:col-span-2`} />
-                <input name="phone" placeholder="Mobile number" value={form.phone} onChange={handleInputChange} required className={fieldCls} />
-                <input name="email" type="email" placeholder="Email" value={form.email} onChange={handleInputChange} required className={fieldCls} />
+                <input name="firstName" placeholder={t('checkout.fullName')} value={form.firstName} onChange={handleInputChange} required className={`${fieldCls} sm:col-span-2`} />
+                <input name="phone" placeholder={t('checkout.mobileNumber')} value={form.phone} onChange={handleInputChange} required className={fieldCls} />
+                <input name="email" type="email" placeholder={t('checkout.email')} value={form.email} onChange={handleInputChange} required className={fieldCls} />
               </div>
             </div>
 
             <div>
-              <div className="text-[11px] tracking-[.2em] text-title border-b border-secondary pb-2.5">DELIVERY ADDRESS</div>
+              <div className="text-[11px] tracking-[.2em] text-title border-b border-secondary pb-2.5">{t('checkout.deliveryAddress')}</div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-4">
-                <input name="addressLine" placeholder="House, road, area" value={form.addressLine} onChange={handleInputChange} required className={`${fieldCls} sm:col-span-2`} />
+                <input name="addressLine" placeholder={t('checkout.addressLine')} value={form.addressLine} onChange={handleInputChange} required className={`${fieldCls} sm:col-span-2`} />
                 <LocationSelect
                   fieldClassName={fieldCls}
                   onChange={(loc) => setForm((prev) => ({ ...prev, district: loc.district, city: loc.upazila, union: loc.union }))}
                 />
-                <input name="pincode" placeholder="Postcode (optional)" value={form.pincode} onChange={handleInputChange} className={fieldCls} />
+                <input name="pincode" placeholder={t('checkout.postcodeOptional')} value={form.pincode} onChange={handleInputChange} className={fieldCls} />
               </div>
             </div>
 
             <div>
-              <div className="text-[11px] tracking-[.2em] text-title border-b border-secondary pb-2.5">DELIVERY METHOD</div>
+              <div className="text-[11px] tracking-[.2em] text-title border-b border-secondary pb-2.5">{t('checkout.deliveryMethod')}</div>
               <div className="flex flex-col gap-2.5 mt-4">
                 {([
-                  { value: "DHAKA" as const, label: "Inside Dhaka", eta: "1–2 business days" },
-                  { value: "OUTSIDE" as const, label: "Outside Dhaka", eta: "2–4 business days" },
+                  { value: "DHAKA" as const, labelKey: "checkout.insideDhaka" as TranslationKey, etaKey: "checkout.eta1to2" as TranslationKey },
+                  { value: "OUTSIDE" as const, labelKey: "checkout.outsideDhaka" as TranslationKey, etaKey: "checkout.eta2to4" as TranslationKey },
                 ]).map((o) => {
                   const active = deliveryArea === o.value;
                   const cost = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : (o.value === "OUTSIDE" ? DELIVERY_COST_OUTSIDE : DELIVERY_COST_DHAKA);
@@ -216,10 +219,10 @@ const CheckoutPage = () => {
                     >
                       <span className={`w-3.5 h-3.5 rounded-full border flex-none ${active ? "bg-accent border-accent" : "border-accent"}`} />
                       <span className="flex-1">
-                        <span className="block text-sm">{o.label}</span>
-                        <span className="block text-xs text-accent font-light mt-0.5">{o.eta}</span>
+                        <span className="block text-sm">{t(o.labelKey)}</span>
+                        <span className="block text-xs text-accent font-light mt-0.5">{t(o.etaKey)}</span>
                       </span>
-                      <span className="text-sm">{cost === 0 ? "Free" : DisplayPriceInBdt(cost)}</span>
+                      <span className="text-sm">{cost === 0 ? t('common.free') : DisplayPriceInBdt(cost)}</span>
                     </button>
                   );
                 })}
@@ -227,7 +230,7 @@ const CheckoutPage = () => {
             </div>
 
             <div>
-              <div className="text-[11px] tracking-[.2em] text-title border-b border-secondary pb-2.5">PAYMENT</div>
+              <div className="text-[11px] tracking-[.2em] text-title border-b border-secondary pb-2.5">{t('checkout.payment')}</div>
               <div className="flex flex-col gap-2.5 mt-4">
                 {PAY_METHODS.map((o) => {
                   const active = payMethod === o.value;
@@ -240,8 +243,8 @@ const CheckoutPage = () => {
                     >
                       <span className={`w-3.5 h-3.5 rounded-full border flex-none ${active ? "bg-accent border-accent" : "border-accent"}`} />
                       <span className="flex-1">
-                        <span className="block text-sm">{o.label}</span>
-                        <span className="block text-xs text-accent font-light mt-0.5">{o.note}</span>
+                        <span className="block text-sm">{t(o.labelKey)}</span>
+                        <span className="block text-xs text-accent font-light mt-0.5">{t(o.noteKey)}</span>
                       </span>
                     </button>
                   );
@@ -250,13 +253,13 @@ const CheckoutPage = () => {
               {(payMethod === "BKASH" || payMethod === "NAGAD") && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-3.5">
                   <input
-                    placeholder={`${payMethod === "BKASH" ? "bKash" : "Nagad"} number you paid from`}
+                    placeholder={`${payMethod === "BKASH" ? t('checkout.bkash') : t('checkout.nagad')} ${t('checkout.numberPaidFrom')}`}
                     value={mfsNumber}
                     onChange={(e) => setMfsNumber(e.target.value)}
                     className={fieldCls}
                   />
                   <input
-                    placeholder="Transaction ID"
+                    placeholder={t('checkout.transactionId')}
                     value={mfsTxnId}
                     onChange={(e) => setMfsTxnId(e.target.value)}
                     className={fieldCls}
@@ -266,11 +269,11 @@ const CheckoutPage = () => {
             </div>
 
             <div>
-              <label className="text-[11px] tracking-[.2em] text-title">ORDER NOTE (OPTIONAL)</label>
+              <label className="text-[11px] tracking-[.2em] text-title">{t('checkout.orderNoteOptional')}</label>
               <textarea
                 value={orderNote}
                 onChange={(e) => setOrderNote(e.target.value)}
-                placeholder="A gift message, delivery instructions, anything we should know"
+                placeholder={t('checkout.orderNotePlaceholder')}
                 rows={3}
                 className={`${fieldCls} mt-3`}
               />
@@ -281,7 +284,7 @@ const CheckoutPage = () => {
 
           {/* Order summary */}
           <aside className="bg-secondary-light p-6 lg:sticky lg:top-24">
-            <div className="font-secondary text-xl text-title">Order</div>
+            <div className="font-secondary text-xl text-title">{t('checkout.order')}</div>
             <div className="flex flex-col gap-3 mt-4">
               {cart.items.map((item) => (
                 <div key={item.id} className="flex gap-3 items-center">
@@ -301,12 +304,12 @@ const CheckoutPage = () => {
               ))}
             </div>
             <div className="border-t border-primary-hover mt-5 pt-4 flex flex-col gap-2.5 text-[13.5px] font-light text-paragraph">
-              <div className="flex justify-between"><span>Subtotal</span><span>{DisplayPriceInBdt(subtotal)}</span></div>
-              <div className="flex justify-between"><span>Delivery</span><span>{shippingCost === 0 ? "Free" : DisplayPriceInBdt(shippingCost)}</span></div>
-              <div className="flex justify-between"><span>Gift wrap</span><span>Free</span></div>
+              <div className="flex justify-between"><span>{t('checkout.subtotal')}</span><span>{DisplayPriceInBdt(subtotal)}</span></div>
+              <div className="flex justify-between"><span>{t('checkout.delivery')}</span><span>{shippingCost === 0 ? t('common.free') : DisplayPriceInBdt(shippingCost)}</span></div>
+              <div className="flex justify-between"><span>{t('checkout.giftWrap')}</span><span>{t('common.free')}</span></div>
             </div>
             <div className="flex justify-between items-baseline border-t border-primary-hover mt-4 pt-4">
-              <span className="text-[13px] tracking-[.14em] text-accent">TOTAL</span>
+              <span className="text-[13px] tracking-[.14em] text-accent">{t('checkout.total')}</span>
               <span className="font-secondary text-2xl text-title">{DisplayPriceInBdt(grandTotal)}</span>
             </div>
             <button

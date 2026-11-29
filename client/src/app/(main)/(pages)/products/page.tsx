@@ -18,6 +18,7 @@ import FavoriteButton from '../../components/UI/FavoriteButton';
 import Loader from '../../components/UI/Loader';
 import Breadcrumb from '../../components/UI/Breadcrumb';
 import FaqAccordion, { FaqItem } from '../../components/UI/FaqAccordion';
+import { useTranslation } from '@/i18n/useTranslation';
 
 interface Product {
     id: string;
@@ -41,6 +42,7 @@ const SORTS = [
 ];
 
 const ProductsContent = () => {
+    const { t: translate } = useTranslation();
     const searchParams = useSearchParams();
     const router = useRouter();
     const dispatch = useDispatch<AppDispatch>();
@@ -265,8 +267,8 @@ const ProductsContent = () => {
                 <div className="text-[11px] tracking-[.2em] text-title mb-3.5">AVAILABILITY</div>
                 <div className="flex flex-wrap gap-2">
                     {[
-                        { label: 'All', on: !inStockOnly, click: () => updateFilters({ inStock: undefined }) },
-                        { label: 'In stock only', on: inStockOnly, click: () => updateFilters({ inStock: 'true' }) },
+                        { label: translate('shop.all'), on: !inStockOnly, click: () => updateFilters({ inStock: undefined }) },
+                        { label: translate('shop.inStockOnly'), on: inStockOnly, click: () => updateFilters({ inStock: 'true' }) },
                     ].map((o) => (
                         <button
                             key={o.label}
@@ -322,7 +324,7 @@ const ProductsContent = () => {
                     onClick={() => updateFilters({ category: undefined, subcategory: undefined })}
                     className={`px-4.5 py-2 text-[12px] tracking-[.05em] border transition-colors ${!categoryId ? 'bg-secondary text-background border-secondary' : 'bg-transparent text-paragraph border-primary-hover hover:border-secondary'}`}
                 >
-                    All
+                    {translate('shop.all')}
                 </button>
                 {categories.map((cat: any) => {
                     const on = categoryId === cat.id;
@@ -350,8 +352,8 @@ const ProductsContent = () => {
                         <div onClick={() => setShowFilters(false)} className="fixed inset-0 bg-black/40 z-60 md:hidden" />
                         <div className="fixed inset-y-0 left-0 z-70 w-[82%] max-w-xs bg-background p-6 overflow-y-auto md:hidden">
                             <div className="flex items-center justify-between mb-5">
-                                <span className="font-bold text-lg text-text-hover">Filters</span>
-                                <button onClick={() => setShowFilters(false)} aria-label="Close filters" className="text-2xl text-text leading-none">×</button>
+                                <span className="font-bold text-lg text-text-hover">{translate('shop.filters')}</span>
+                                <button onClick={() => setShowFilters(false)} aria-label={translate('shop.closeFilters')} className="text-2xl text-text leading-none">×</button>
                             </div>
                             <div className="flex flex-col gap-6.5">{filterPanel}</div>
                         </div>
@@ -364,7 +366,7 @@ const ProductsContent = () => {
                         onClick={() => setShowFilters(true)}
                         className="md:hidden mb-4 flex items-center gap-2 rounded-full border border-primary-hover px-4 py-2 text-sm font-semibold text-text-hover"
                     >
-                        ⚙ Filters
+                        ⚙ {translate('shop.filters')}
                     </button>
                     <div className="flex justify-between items-center gap-4 mb-5 flex-wrap">
                         <div className="text-base text-text">
@@ -372,7 +374,7 @@ const ProductsContent = () => {
                             {products.length}{totalPage > 1 && !loading ? '+' : ''} product{products.length === 1 ? '' : 's'}
                         </div>
                         <div className="flex gap-2 items-center flex-wrap">
-                            <span className="text-sm text-text">Sort</span>
+                            <span className="text-sm text-text">{translate('shop.sort')}</span>
                             {SORTS.map((s) => {
                                 const on = activeSort.value === s.value;
                                 return (

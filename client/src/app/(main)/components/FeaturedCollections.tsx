@@ -7,34 +7,38 @@ import { DisplayPriceInBdt } from '@/utils/DisplayPriceInBdt';
 import { getDisplayPrice } from '@/utils/PriceWithDiscount';
 import { validURLConvert } from '@/utils/validURLConvart';
 import FavoriteButton from './UI/FavoriteButton';
+import { useTranslation } from '@/i18n/useTranslation';
+import { TranslationKey } from '@/i18n/translations';
 
 // The home page's curated collection strips — set per product from the admin
 // form's "Home page collection" field (Product.collectionTag). Mirrors the
 // design mock's Bestsellers/Combo Packages/New Arrivals sections, using only
 // products an admin has actually tagged rather than fabricated demo picks.
+// Copy keys point at the i18n dictionary (home.section.*) instead of raw
+// English strings so this static chrome follows the selected language.
 const SECTIONS = [
     {
         tag: 'NEW_ARRIVAL',
-        eyebrow: 'FRESH FROM THE STUDIO',
-        title: 'New Arrivals',
-        desc: 'New prints, new colourways and the latest pours, added to the collection this month.',
-        cta: 'EXPLORE NEW ARRIVALS',
+        eyebrowKey: 'home.section.newArrival.eyebrow' as TranslationKey,
+        titleKey: 'home.section.newArrival.title' as TranslationKey,
+        descKey: 'home.section.newArrival.desc' as TranslationKey,
+        ctaKey: 'home.section.newArrival.cta' as TranslationKey,
         bg: '#F6F1E9',
     },
     {
         tag: 'BEST_SELLER',
-        eyebrow: 'LOVED BY OUR CUSTOMERS',
-        title: 'Bestsellers',
-        desc: 'The candles and keepsakes people come back for, reordered week after week for birthdays, Eid and every small thank-you in between.',
-        cta: 'SHOP BESTSELLERS',
+        eyebrowKey: 'home.section.bestSeller.eyebrow' as TranslationKey,
+        titleKey: 'home.section.bestSeller.title' as TranslationKey,
+        descKey: 'home.section.bestSeller.desc' as TranslationKey,
+        ctaKey: 'home.section.bestSeller.cta' as TranslationKey,
         bg: '#FBF7F0',
     },
     {
         tag: 'COMBO_PACKAGE',
-        eyebrow: 'MORE TO GIVE, LESS TO SPEND',
-        title: 'Combo Packages',
-        desc: 'Sets and hampers assembled in the studio, wrapped with ribbon and a handwritten card, priced below the pieces bought separately.',
-        cta: 'EXPLORE COMBOS',
+        eyebrowKey: 'home.section.comboPackage.eyebrow' as TranslationKey,
+        titleKey: 'home.section.comboPackage.title' as TranslationKey,
+        descKey: 'home.section.comboPackage.desc' as TranslationKey,
+        ctaKey: 'home.section.comboPackage.cta' as TranslationKey,
         bg: '#F6F1E9',
     },
 ] as const;
@@ -57,6 +61,7 @@ interface FeaturedCollectionsProps {
 }
 
 const FeaturedCollections: React.FC<FeaturedCollectionsProps> = ({ tags }) => {
+    const { t } = useTranslation();
     const [byTag, setByTag] = useState<Record<string, any[]>>({});
     const sections = tags ? SECTIONS.filter((s) => tags.includes(s.tag)) : SECTIONS;
 
@@ -87,9 +92,9 @@ const FeaturedCollections: React.FC<FeaturedCollectionsProps> = ({ tags }) => {
                     <section key={section.tag} style={{ backgroundColor: section.bg }} className="py-18 px-6">
                         <div className="max-w-[1240px] mx-auto">
                             <div className="text-center max-w-[680px] mx-auto">
-                                <div className="text-[11.5px] tracking-[.2em] text-title font-medium">{section.eyebrow}</div>
-                                <h2 className="font-secondary text-4xl md:text-5xl leading-[1.1] mt-4 text-title">{section.title}</h2>
-                                <p className="text-[15px] leading-[1.8] text-foreground font-light mt-4">{section.desc}</p>
+                                <div className="text-[11.5px] tracking-[.2em] text-title font-medium">{t(section.eyebrowKey)}</div>
+                                <h2 className="font-secondary text-4xl md:text-5xl leading-[1.1] mt-4 text-title">{t(section.titleKey)}</h2>
+                                <p className="text-[15px] leading-[1.8] text-foreground font-light mt-4">{t(section.descKey)}</p>
                             </div>
 
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 mt-11">
@@ -135,7 +140,7 @@ const FeaturedCollections: React.FC<FeaturedCollectionsProps> = ({ tags }) => {
                                     href={`/products?collectionTag=${section.tag}`}
                                     className="bg-secondary hover:bg-secondary-hover text-background px-9 py-4 text-[12.5px] tracking-[.2em] font-medium transition-colors"
                                 >
-                                    {section.cta} →
+                                    {t(section.ctaKey)} →
                                 </Link>
                             </div>
                         </div>

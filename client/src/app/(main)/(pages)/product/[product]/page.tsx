@@ -17,6 +17,7 @@ import { RootState, AppDispatch } from '@/redux/store';
 import FavoriteButton from '@/app/(main)/components/UI/FavoriteButton';
 import FaqAccordion, { FaqItem } from '@/app/(main)/components/UI/FaqAccordion';
 import { addToCart } from '@/redux/slices/cartSlice';
+import { useTranslation } from '@/i18n/useTranslation';
 
 // Standing gifting-policy accordion, shown on every product — not fetched,
 // since it's the same store-wide info the mockup's "Shipping" / "Returns" /
@@ -40,6 +41,7 @@ const INFO_ACCORDION: FaqItem[] = [
 ];
 
 const ProductDetailsPage = () => {
+    const { t } = useTranslation();
     const params = useParams();
     const productSlug = params.product;
     const productId = (Array.isArray(productSlug) ? productSlug[0] : productSlug)?.split("_")?.slice(-1)[0];
@@ -223,7 +225,7 @@ const ProductDetailsPage = () => {
     if (data.sizes?.length > 0) specs.push({ k: "Sizes", v: data.sizes.join(", ") });
     if (data.pack) specs.push({ k: "Pack", v: data.pack });
     if (data.colors?.length > 0) specs.push({ k: "Colour", v: data.colors.join(", ") });
-    specs.push({ k: "Availability", v: data.stock > 0 ? "In stock" : "Out of stock" });
+    specs.push({ k: t('product.availability'), v: data.stock > 0 ? t('product.inStock') : t('product.outOfStock') });
 
     // Star distribution for the reviews section, computed from the real
     // reviews already loaded — not fabricated placeholder counts.
@@ -367,7 +369,7 @@ const ProductDetailsPage = () => {
 
                     {data.variants?.length > 0 ? (
                         <div className="mt-6">
-                            <div className="text-[11px] tracking-[.2em] text-title">SIZE</div>
+                            <div className="text-[11px] tracking-[.2em] text-title">{t('product.size')}</div>
                             <div className="flex gap-2.5 mt-3 flex-wrap">
                                 {data.variants.map((variant: any) => (
                                     <button
@@ -385,7 +387,7 @@ const ProductDetailsPage = () => {
                         </div>
                     ) : data.sizes?.length > 0 && (
                         <div className="mt-6">
-                            <div className="text-[11px] tracking-[.2em] text-title">SIZE</div>
+                            <div className="text-[11px] tracking-[.2em] text-title">{t('product.size')}</div>
                             <div className="flex gap-2.5 mt-3 flex-wrap">
                                 {data.sizes.map((size: string) => (
                                     <div key={size} className="border px-4.5 py-3 min-w-23 text-left bg-transparent text-title border-primary-hover">
@@ -398,7 +400,7 @@ const ProductDetailsPage = () => {
 
                     <div className="flex gap-3 mt-6.5 flex-wrap">
                         {data.stock === 0 ? (
-                            <p className="text-red-600 font-semibold">Out of stock</p>
+                            <p className="text-red-600 font-semibold">{t('product.outOfStock')}</p>
                         ) : (
                             <>
                                 <div className="flex items-center border border-[#BDB29A]">
@@ -426,7 +428,7 @@ const ProductDetailsPage = () => {
                                     disabled={addingToBag}
                                     className="flex-1 min-w-55 h-12.5 bg-secondary hover:bg-secondary-hover text-background flex items-center justify-center text-[11.5px] tracking-[.18em] transition-colors disabled:opacity-70"
                                 >
-                                    {addingToBag ? 'ADDING…' : `ADD TO BAG — ${DisplayPriceInBdt(finalPrice * qty)}`}
+                                    {addingToBag ? t('product.adding') : `${t('product.addToBag')} — ${DisplayPriceInBdt(finalPrice * qty)}`}
                                 </button>
                             </>
                         )}

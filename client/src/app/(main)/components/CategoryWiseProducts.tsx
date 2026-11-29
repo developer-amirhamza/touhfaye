@@ -9,8 +9,10 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/redux/store';
 import {motion} from "framer-motion"
 import Link from 'next/link';
+import { useTranslation } from '@/i18n/useTranslation';
 
 const CategoryWiseProductDisplay: React.FC = () => {
+    const { t } = useTranslation();
     const [products, setProducts] = useState<any[]>([]);
     const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
@@ -40,8 +42,8 @@ const CategoryWiseProductDisplay: React.FC = () => {
 
     const visible = products.slice(0, 8);
     const activeLabel = activeCategoryId
-        ? categories.find(c => c.id === activeCategoryId)?.title ?? 'Our Collection'
-        : 'Our Collection';
+        ? categories.find(c => c.id === activeCategoryId)?.title ?? t('home.ourCollection')
+        : t('home.ourCollection');
 
 
     return (
@@ -51,13 +53,13 @@ const CategoryWiseProductDisplay: React.FC = () => {
                 {/* Section header */}
                 <div className="flex flex-col items-center text-center mb-5 gap-3">
                     <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-accent">
-                        Shop by category
+                        {t('home.shopByCategory')}
                     </p>
                     <h2 className="font-secondary text-5xl md:text-6xl text-title tracking-tight leading-none">
                         {activeLabel}
                     </h2>
                     <p className="text-foreground text-sm leading-relaxed max-w-[320px] mt-1 font-light">
-                        Hand-finished candles, jewellery and keepsakes, wrapped to be given
+                        {t('home.collectionTagline')}
                     </p>
                 </div>
 
@@ -80,7 +82,7 @@ const CategoryWiseProductDisplay: React.FC = () => {
                                     transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                                 />
                             )}
-                            <span className="relative z-10">All</span>
+                            <span className="relative z-10">{t('shop.all')}</span>
                         </motion.button>
 
                         {categories.map((cat) => (
@@ -110,7 +112,7 @@ const CategoryWiseProductDisplay: React.FC = () => {
                     {loading
                         ? Array(4).fill(null).map((_, i) => <CardLoader key={i} />)
                         : visible.length === 0
-                        ? <p className="col-span-4 text-center text-gray-400 py-10">No products found</p>
+                        ? <p className="col-span-4 text-center text-gray-400 py-10">{t('common.noProductsFound')}</p>
                         : visible.map((product, index) =>{
                             return(
                                 <motion.div
@@ -141,7 +143,7 @@ const CategoryWiseProductDisplay: React.FC = () => {
                 </div>
                 <Link href={"/products"}
                 className='mt-12 border border-secondary px-5 py-3 rounded-full hover:bg-background transition-all duration-300 hover:scale-105 text-base font-medium shadow-xl '
-                >View All Products</Link>
+                >{t('home.viewAllProducts')}</Link>
             </div>
         </section>
     );

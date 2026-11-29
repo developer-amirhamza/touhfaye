@@ -9,14 +9,26 @@ import { DisplayPriceInBdt } from "@/utils/DisplayPriceInBdt";
 import {
     ORDER_STATUS_STEPS,
     CANCELLED_STATUS,
-    orderStatusLabel,
+    translatedOrderStatusLabel,
     orderStatusStepIndex,
     statusReachedAt,
 } from "@/app/common/orderStatus";
 import { format } from "date-fns";
 import Loader from "@/app/(main)/components/UI/Loader";
+import { useTranslation } from "@/i18n/useTranslation";
+import { TranslationKey } from "@/i18n/translations";
+
+const STEP_LABEL_KEYS: Record<string, TranslationKey> = {
+    Pending: "orders.status.pending",
+    Approved: "orders.status.approved",
+    Preparing: "orders.status.preparing",
+    ReadyToShip: "orders.status.readyToShip",
+    WithCourier: "orders.status.withCourier",
+    Delivered: "orders.status.delivered",
+};
 
 const OrderTrackingPage = () => {
+    const { t } = useTranslation();
     const params = useParams();
     const orderNumber = (Array.isArray(params.orderNumber) ? params.orderNumber[0] : params.orderNumber) as string;
     const dispatch = useDispatch<AppDispatch>();
@@ -53,9 +65,9 @@ const OrderTrackingPage = () => {
     if (currentOrderError || !order) {
         return (
             <div className="bg-background text-center py-24">
-                <p className="text-red-600 font-light">{currentOrderError || "Order not found."}</p>
+                <p className="text-red-600 font-light">{currentOrderError || t('orders.notFound')}</p>
                 <Link href="/order/my-orders" className="text-secondary font-medium underline mt-2 inline-block">
-                    Back to your orders
+                    {t('orders.backToOrders')}
                 </Link>
             </div>
         );
@@ -68,15 +80,15 @@ const OrderTrackingPage = () => {
         <div className="bg-background min-h-screen py-10">
             <div className="container mx-auto px-6 max-w-[760px]">
                 <Link href="/order/my-orders" className="text-[11px] tracking-[.18em] text-accent">
-                    ← YOUR ORDERS
+                    {t('orders.yourOrdersLink')}
                 </Link>
 
-                <p className="text-[11px] tracking-[.2em] text-accent mt-5">ORDER {order.orderNumber}</p>
+                <p className="text-[11px] tracking-[.2em] text-accent mt-5">{t('orders.orderPrefix')} {order.orderNumber}</p>
                 <h1 className="font-secondary text-4xl text-title mt-2">
-                    {isCancelled ? "Order cancelled" : orderStatusLabel(order.orderStatus)}
+                    {isCancelled ? t('orders.orderCancelledTitle') : translatedOrderStatusLabel(order.orderStatus, t)}
                 </h1>
                 <p className="text-sm text-foreground font-light mt-2">
-                    Placed {format(new Date(order.createdAt), "dd MMM yyyy, h:mm a")}
+                    {t('orders.placedPrefix')} {format(new Date(order.createdAt), "dd MMM yyyy, h:mm a")}
                 </p>
 
                 {/* Timeline — a cancelled order shows only the steps it actually
@@ -101,7 +113,7 @@ const OrderTrackingPage = () => {
                                 </div>
                                 <div className="pb-8">
                                     <p className={`text-[15px] ${reached || isCancelled ? "text-title font-medium" : "text-foreground font-light"}`}>
-                                        {step.label}
+                                        {t(STEP_LABEL_KEYS[step.value] ?? "orders.status.pending")}
                                     </p>
                                     {at && (
                                         <p className="text-[12.5px] text-accent font-light mt-0.5">
@@ -120,7 +132,7 @@ const OrderTrackingPage = () => {
                                 </span>
                             </div>
                             <div className="pb-2">
-                                <p className="text-[15px] text-red-600 font-medium">Order cancelled</p>
+                                <p className="text-[15px] text-red-600 font-medium">{t('orders.orderCancelledTitle')}</p>
                                 {statusReachedAt(order.statusHistory, CANCELLED_STATUS, order.createdAt) && (
                                     <p className="text-[12.5px] text-accent font-light mt-0.5">
                                         {format(new Date(statusReachedAt(order.statusHistory, CANCELLED_STATUS, order.createdAt) as string), "dd MMM yyyy, h:mm a")}
@@ -133,11 +145,11 @@ const OrderTrackingPage = () => {
 
                 {/* Courier tracking */}
                 <div className="mt-2 border border-primary-hover bg-white p-5">
-                    <h3 className="text-[11px] tracking-[.18em] text-accent mb-3">COURIER</h3>
+                    <h3 className="text-[11px] tracking-[.18em] text-accent mb-3">{t('orders.courierHeading')}</h3>
                     {order.courierTrackingLink ? (
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <p className="text-sm text-paragraph font-light">
-                                {order.courierName ? `Shipped via ${order.courierName}.` : "Your parcel is on its way."}
+                                {order.courierName ? `${t('orders.courierShippedVia')} ${order.courierName}.` : t('orders.courierOnWay')}
                             </p>
                             <a
                                 href={order.courierTrackingLink}
@@ -145,19 +157,19 @@ const OrderTrackingPage = () => {
                                 rel="noopener noreferrer"
                                 className="bg-secondary hover:bg-secondary-hover text-background px-5 py-2.5 text-[11px] tracking-[.18em] transition-colors shrink-0"
                             >
-                                TRACK WITH COURIER →
+                                {t('orders.trackWithCourier')}
                             </a>
                         </div>
                     ) : (
                         <p className="text-sm text-foreground font-light">
-                            Courier tracking will appear here once your order is dispatched.
+                            {t('orders.courierPending')}
                         </p>
                     )}
                 </div>
 
                 {/* Items */}
                 <div className="mt-8 border-t border-primary-hover pt-6">
-                    <h3 className="text-[11px] tracking-[.18em] text-accent mb-3">IN THIS ORDER</h3>
+                    <h3 className="text-[11px] tracking-[.18em] text-accent mb-3">{t('orders.inThisOrder')}</h3>
                     <div className="flex flex-col gap-3">
                         {order.items.map((item) => {
                             const options = [item.swatchLabel, item.variantLabel].filter(Boolean).join(" · ");
@@ -176,7 +188,7 @@ const OrderTrackingPage = () => {
                                             <p className="text-[12px] text-accent font-light mt-0.5">{options}</p>
                                         )}
                                         <p className="text-[12.5px] text-foreground font-light mt-1">
-                                            Qty {item.quantity} × {DisplayPriceInBdt(item.price)}
+                                            {t('orders.qty')} {item.quantity} × {DisplayPriceInBdt(item.price)}
                                         </p>
                                     </div>
                                     <p className="text-[14px] text-title whitespace-nowrap">{DisplayPriceInBdt(item.total)}</p>
@@ -185,9 +197,9 @@ const OrderTrackingPage = () => {
                         })}
                     </div>
                     <div className="mt-5 pt-4 border-t border-primary-hover flex flex-col items-end gap-1">
-                        <p className="text-[13px] text-foreground font-light">Subtotal: {DisplayPriceInBdt(order.subtotal)}</p>
-                        <p className="font-secondary text-xl text-title">Total: {DisplayPriceInBdt(order.total)}</p>
-                        <p className="text-[12px] text-accent font-light">Payment: {order.paymentMethod} · Status: {order.paymentStatus}</p>
+                        <p className="text-[13px] text-foreground font-light">{t('orders.subtotalLine')} {DisplayPriceInBdt(order.subtotal)}</p>
+                        <p className="font-secondary text-xl text-title">{t('orders.totalLine')} {DisplayPriceInBdt(order.total)}</p>
+                        <p className="text-[12px] text-accent font-light">{t('orders.paymentLine')} {order.paymentMethod} · {t('orders.statusLine')} {order.paymentStatus}</p>
                     </div>
                 </div>
             </div>

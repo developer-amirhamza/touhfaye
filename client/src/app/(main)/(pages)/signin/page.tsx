@@ -13,12 +13,14 @@ import { ChangeEvent, FormEvent, useState } from 'react'
 import toast from 'react-hot-toast';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import { useDispatch } from 'react-redux';
+import { useTranslation } from '@/i18n/useTranslation';
 
 const initialFormData = {
     email: "",
     password: "",
 }
 const SignIn = () => {
+    const { t } = useTranslation()
     const [loading, setLoading] = useState(false)
     const [formData, setFormData] = useState(initialFormData);
     const [showPassword, setShowPassword] = useState(false);
@@ -69,20 +71,20 @@ const SignIn = () => {
         <section className="w-full min-h-screen bg-background py-14">
             <div className="container px-5 mx-auto flex justify-center">
                 <div className="bg-white border border-primary-hover shadow-[0_1px_2px_rgba(18,40,28,.05),0_12px_32px_rgba(18,40,28,.07)] p-11 w-full max-w-md flex flex-col items-center">
-                    <div className="text-[10.5px] tracking-[.24em] text-accent">WELCOME BACK</div>
-                    <h1 className="font-secondary text-3xl text-title mt-3">Sign in</h1>
+                    <div className="text-[10.5px] tracking-[.24em] text-accent">{t('auth.welcomeBack')}</div>
+                    <h1 className="font-secondary text-3xl text-title mt-3">{t('auth.signInTitle')}</h1>
 
                     <form onSubmit={handleSubmit} className="flex flex-col gap-4 w-full mt-7">
                         <div>
-                            <div className="text-[10.5px] tracking-[.18em] text-paragraph mb-2">EMAIL</div>
-                            <input className={fieldCls} value={formData.email} type="email" onChange={handleOnChange} name="email" placeholder="you@example.com" required />
+                            <div className="text-[10.5px] tracking-[.18em] text-paragraph mb-2">{t('auth.emailLabel')}</div>
+                            <input className={fieldCls} value={formData.email} type="email" onChange={handleOnChange} name="email" placeholder={t('auth.emailPlaceholder')} required />
                         </div>
                         <div>
-                            <div className="text-[10.5px] tracking-[.18em] text-paragraph mb-2">PASSWORD</div>
+                            <div className="text-[10.5px] tracking-[.18em] text-paragraph mb-2">{t('auth.passwordLabel')}</div>
                             <div className="relative">
                                 <input
                                     className={fieldCls}
-                                    placeholder="Your password"
+                                    placeholder={t('auth.passwordPlaceholder')}
                                     value={formData.password}
                                     onChange={handleOnChange}
                                     type={showPassword ? "text" : "password"}
@@ -102,14 +104,14 @@ const SignIn = () => {
                             type="submit"
                             className={`h-13 text-[11.5px] tracking-[.18em] transition-colors ${validInput ? "bg-secondary hover:bg-secondary-hover text-background cursor-pointer" : "bg-primary-hover text-foreground cursor-not-allowed"}`}
                         >
-                            {loading ? "PROCESSING…" : "SIGN IN"}
+                            {loading ? t('common.processing').toUpperCase() : t('auth.signIn')}
                         </button>
                     </form>
 
                     <div className="border-t border-primary-hover mt-7 pt-6 flex flex-col items-center gap-3 text-center w-full">
-                        <Link href="/forgot-password" className="text-sm text-accent border-b border-accent-light">Forgot password?</Link>
+                        <Link href="/forgot-password" className="text-sm text-accent border-b border-accent-light">{t('auth.forgotPassword')}</Link>
                         <p className="text-sm text-foreground font-light">
-                            New to Touhfaye? <Link href="/signup" className="text-secondary border-b border-secondary">Create an account</Link>
+                            {t('auth.newToTouhfaye')} <Link href="/signup" className="text-secondary border-b border-secondary">{t('auth.createAnAccount')}</Link>
                         </p>
                     </div>
                 </div>

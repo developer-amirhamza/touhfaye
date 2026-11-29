@@ -12,12 +12,14 @@ import { AppDispatch, RootState } from '@/redux/store';
 import { useRouter } from 'next/navigation';
 import { fetchCart } from '@/redux/slices/cartSlice';
 import { motion } from 'framer-motion';
+import { useTranslation } from '@/i18n/useTranslation';
 
 interface Type {
     close: any;
 }
 
 const CartMenu: React.FC<Type> = ({ close }) => {
+    const { t } = useTranslation();
     const dispatch = useDispatch<AppDispatch>();
     const { cart, status } = useSelector((state: RootState) => state.cartSlice);
     const user = useSelector((state: RootState) => state.userSlice);
@@ -63,7 +65,7 @@ const CartMenu: React.FC<Type> = ({ close }) => {
                 transition={{ type: "spring", stiffness: 320, damping: 34 }}
                 className="bg-primary w-full max-w-sm h-screen ml-auto flex flex-col">
                 <div className="px-3 py-2 shadow-md flex items-center justify-between">
-                    <h2 className="text-xl font-semibold text-title">Your Bag</h2>
+                    <h2 className="text-xl font-semibold text-title">{t('cart.yourBag')}</h2>
                     {/* <Link href="/" className="text-2xl lg:hidden hover:bg-orange-600 border p-0.5 rounded hover:text-white text-neutral-700">
                         <IoClose />
                     </Link> */}
@@ -114,7 +116,7 @@ const CartMenu: React.FC<Type> = ({ close }) => {
                                 onClick={close}
                                 className="bg-secondary hover:bg-secondary-hover py-2 px-4 rounded text-background cursor-pointer font-semibold text-xl transition-colors"
                             >
-                                Shop Now
+                                {t('cart.shopNow')}
                             </Link>
                         </div>
                     )}
@@ -122,13 +124,13 @@ const CartMenu: React.FC<Type> = ({ close }) => {
                 {cart?.items?.[0] && (
                     <div className="flex flex-col bg-primary-hover border-t-2 border-primary-hover  mx-auto mt-auto w-full">
                         <div className="grid px-4 py-1  rounded">
-                            <h1 className="font-semibold text-title">Bill Details</h1>
+                            <h1 className="font-semibold text-title">{t('cart.billDetails')}</h1>
                             <div className="flex items-center justify-between font-semibold">
-                                <p className="text-paragraph text-sm">Total Quantity:</p>
-                                <p className="text-paragraph text-sm">{totalQty} Items</p>
+                                <p className="text-paragraph text-sm">{t('cart.totalQuantity')}</p>
+                                <p className="text-paragraph text-sm">{totalQty} {t('cart.items')}</p>
                             </div>
                             <div className="flex items-center justify-between font-semibold">
-                                <p className="text-title">Grand Total:</p>
+                                <p className="text-title">{t('cart.grandTotal')}</p>
                                 <p className="text-title">{DisplayPriceInBdt(grandTotal)}</p>
                             </div>
                         </div>
@@ -138,14 +140,14 @@ const CartMenu: React.FC<Type> = ({ close }) => {
                             <div
                                 className="flex items-center  justify-center gap-2"
                             >
-                                <button className="cursor-pointer">Checkout:</button>
+                                <button className="cursor-pointer">{t('cart.checkout')}</button>
                                 <div>{DisplayPriceInBdt(grandTotal)}</div>
                             </div>
 
 
                         </div>
                         <div className="text-paragraph mx-auto text-sm py-2 font-light">
-                            Gift wrap included · Dhaka in 1–2 days
+                            {t('cart.giftWrapNote')}
                         </div>
                     </div>
                 )}

@@ -14,6 +14,7 @@ import { fetchCart } from '@/redux/slices/cartSlice';
 import { AppDispatch } from '@/redux/store';
 import AxiosToastError from '@/utils/AxiosToastError';
 import Link from 'next/link';
+import { useTranslation } from '@/i18n/useTranslation';
 
 const initialFormData = {
     firstName: "",
@@ -24,6 +25,7 @@ const initialFormData = {
 }
 
 const SingUp = () => {
+    const { t } = useTranslation();
     const [formData, setFormData] = useState(initialFormData);
     const [showPassword, setShowPassword] = useState(false);
     const [agreed, setAgreed] = useState(false);
@@ -40,7 +42,7 @@ const SingUp = () => {
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault()
         if (!agreed) {
-            toast.error("Please agree to the terms and privacy policy");
+            toast.error(t('auth.agreeTermsRequired'));
             return;
         }
         try {
@@ -86,23 +88,23 @@ const SingUp = () => {
         <section className="flex w-full bg-background py-14">
             <div className="container px-5 mx-auto flex justify-center">
                 <div className="bg-white border border-primary-hover shadow-[0_1px_2px_rgba(18,40,28,.05),0_12px_32px_rgba(18,40,28,.07)] p-11 w-full max-w-md">
-                    <div className="text-[10.5px] tracking-[.24em] text-accent">JOIN TOUHFAYE</div>
-                    <h1 className="font-secondary text-3xl text-title mt-3">Create an account</h1>
+                    <div className="text-[10.5px] tracking-[.24em] text-accent">{t('auth.joinTouhfaye')}</div>
+                    <h1 className="font-secondary text-3xl text-title mt-3">{t('auth.createAccountTitle')}</h1>
                     <p className="text-sm text-foreground font-light mt-2.5">
-                        Already have one? <Link href="/signin" className="text-secondary border-b border-secondary">Sign in</Link>
+                        {t('auth.alreadyHaveAccount')} <Link href="/signin" className="text-secondary border-b border-secondary">{t('auth.signInLink')}</Link>
                     </p>
 
                     <form onSubmit={handleSubmit} className="flex flex-col gap-4 mt-7">
                         <div className="grid grid-cols-2 gap-3.5">
-                            <input className={fieldCls} value={formData.firstName} type="text" onChange={handleOnChange} name="firstName" placeholder="First name" required />
-                            <input className={fieldCls} value={formData.lastName} type="text" onChange={handleOnChange} name="lastName" placeholder="Last name" />
+                            <input className={fieldCls} value={formData.firstName} type="text" onChange={handleOnChange} name="firstName" placeholder={t('auth.firstName')} required />
+                            <input className={fieldCls} value={formData.lastName} type="text" onChange={handleOnChange} name="lastName" placeholder={t('auth.lastName')} />
                         </div>
-                        <input className={fieldCls} value={formData.mobile} type="tel" onChange={handleOnChange} name="mobile" placeholder="Mobile number" />
-                        <input className={fieldCls} value={formData.email} type="email" onChange={handleOnChange} name="email" placeholder="Email" required />
+                        <input className={fieldCls} value={formData.mobile} type="tel" onChange={handleOnChange} name="mobile" placeholder={t('auth.mobileNumber')} />
+                        <input className={fieldCls} value={formData.email} type="email" onChange={handleOnChange} name="email" placeholder={t('checkout.email')} required />
                         <div className="relative">
                             <input
                                 className={fieldCls}
-                                placeholder="At least 8 characters"
+                                placeholder={t('auth.passwordHint')}
                                 value={formData.password}
                                 onChange={handleOnChange}
                                 type={showPassword ? "text" : "password"}
@@ -119,7 +121,7 @@ const SingUp = () => {
 
                         <label className="flex items-start gap-2.5 text-[13px] font-light text-paragraph cursor-pointer">
                             <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 accent-accent" />
-                            I agree to the terms and privacy policy, and would like to hear about new arrivals.
+                            {t('auth.agreeTerms')}
                         </label>
 
                         <button
@@ -127,7 +129,7 @@ const SingUp = () => {
                             type="submit"
                             className={`h-13 text-[11.5px] tracking-[.18em] transition-colors ${validInput ? "bg-secondary hover:bg-secondary-hover text-background cursor-pointer" : "bg-primary-hover text-foreground cursor-not-allowed"}`}
                         >
-                            CREATE ACCOUNT
+                            {t('auth.createAccount')}
                         </button>
                     </form>
                 </div>
