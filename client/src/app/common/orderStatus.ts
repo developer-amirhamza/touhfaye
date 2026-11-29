@@ -34,6 +34,30 @@ export const orderStatusLabel = (status: string): string => {
     return ORDER_STATUS_STEPS.find((s) => s.value === status)?.label ?? status;
 };
 
+// Maps a stored status value to its i18n dictionary key — used by the
+// customer-facing order pages so the status badge/timeline follows the
+// selected language. Kept separate from orderStatusLabel() (which stays
+// English-only) so admin tooling, unaffected by this feature, is untouched.
+import type { TranslationKey } from "@/i18n/translations";
+
+const STATUS_TRANSLATION_KEYS: Record<string, TranslationKey> = {
+    Pending: "orders.status.pending",
+    Approved: "orders.status.approved",
+    Preparing: "orders.status.preparing",
+    ReadyToShip: "orders.status.readyToShip",
+    WithCourier: "orders.status.withCourier",
+    Delivered: "orders.status.delivered",
+    Cancelled: "orders.status.cancelled",
+};
+
+export const translatedOrderStatusLabel = (
+    status: string,
+    t: (key: TranslationKey) => string
+): string => {
+    const key = STATUS_TRANSLATION_KEYS[status];
+    return key ? t(key) : orderStatusLabel(status);
+};
+
 // Index into ORDER_STATUS_STEPS, or -1 for an unknown/cancelled status.
 export const orderStatusStepIndex = (status: string): number =>
     ORDER_STATUS_STEPS.findIndex((s) => s.value === status);

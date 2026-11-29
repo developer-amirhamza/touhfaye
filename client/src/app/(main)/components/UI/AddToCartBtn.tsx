@@ -6,6 +6,7 @@ import { FaMinus, FaPlus } from 'react-icons/fa';
 import { AppDispatch, RootState } from '@/redux/store';
 import { addToCart, updateCartItem, deleteCartItem, fetchCart } from '@/redux/slices/cartSlice';
 import Loader from './Loader';
+import { useTranslation } from '@/i18n/useTranslation';
 
 interface Type {
     data: any;
@@ -25,6 +26,7 @@ interface Type {
 }
 
 const AddToCartButton: React.FC<Type> = ({ data, variantLabel, swatchLabel, fullWidth }) => {
+    const { t } = useTranslation();
     const [loading, setLoading] = useState(false);
     const [isAvailable, setIsAvailable] = useState(false);
     const [quantity, setQuantity] = useState(0);
@@ -75,12 +77,12 @@ const AddToCartButton: React.FC<Type> = ({ data, variantLabel, swatchLabel, full
         try {
             const resultAction = await dispatch(addToCart({ productId: data?.id, quantity: 1, variantLabel: effectiveVariantLabel || undefined, swatchLabel: effectiveSwatchLabel || undefined }));
             if (addToCart.fulfilled.match(resultAction)) {
-                toast.success("Added to bag");
+                toast.success(t('cart.addedToBag'));
             } else {
-                toast.error(resultAction.payload as string || "Failed to add");
+                toast.error(resultAction.payload as string || t('cart.addFailed'));
             }
         } catch (error) {
-            toast.error("Something went wrong");
+            toast.error(t('common.somethingWrong'));
         } finally {
             setLoading(false);
         }
@@ -95,10 +97,10 @@ const AddToCartButton: React.FC<Type> = ({ data, variantLabel, swatchLabel, full
         try {
             const resultAction = await dispatch(updateCartItem({ itemId: cartItemDetails.id, quantity: newQty }));
             if (updateCartItem.fulfilled.match(resultAction)) {
-                toast.success("Quantity updated");
+                toast.success(t('cart.quantityUpdated'));
             }
         } catch (error) {
-            toast.error("Failed to update");
+            toast.error(t('cart.updateFailed'));
         }
     };
 
@@ -111,21 +113,21 @@ const AddToCartButton: React.FC<Type> = ({ data, variantLabel, swatchLabel, full
             try {
                 const resultAction = await dispatch(deleteCartItem(cartItemDetails.id));
                 if (deleteCartItem.fulfilled.match(resultAction)) {
-                    toast.success("Item removed");
+                    toast.success(t('cart.itemRemoved'));
                 }
                 dispatch(fetchCart());
             } catch (error) {
-                toast.error("Failed to remove");
+                toast.error(t('cart.removeFailed'));
             }
         } else {
             const newQty = quantity - 1;
             try {
                 const resultAction = await dispatch(updateCartItem({ itemId: cartItemDetails.id, quantity: newQty }));
                 if (updateCartItem.fulfilled.match(resultAction)) {
-                    toast.success("Quantity updated");
+                    toast.success(t('cart.quantityUpdated'));
                 }
             } catch (error) {
-                toast.error("Failed to update");
+                toast.error(t('cart.updateFailed'));
             }
         }
     };
@@ -155,7 +157,7 @@ const AddToCartButton: React.FC<Type> = ({ data, variantLabel, swatchLabel, full
                         className="w-full border border-secondary text-secondary uppercase text-[11px] tracking-[.16em] py-2.75 hover:bg-secondary hover:text-background transition-colors cursor-pointer disabled:opacity-60"
                         disabled={loading}
                     >
-                        {loading ? <Loader className="max-h-5 max-w-5 mx-auto" /> : "Add to bag"}
+                        {loading ? <Loader className="max-h-5 max-w-5 mx-auto" /> : t('cart.addToBag')}
                     </button>
                 )}
             </div>
@@ -186,7 +188,7 @@ const AddToCartButton: React.FC<Type> = ({ data, variantLabel, swatchLabel, full
                     className="px-2 py-1 rounded text-white font-medium bg-secondary "
                     disabled={loading}
                 >
-                    {loading ? <Loader className="max-h-5 max-w-5" /> : "Add"}
+                    {loading ? <Loader className="max-h-5 max-w-5" /> : t('cart.add')}
                 </button>
             )}
         </div>

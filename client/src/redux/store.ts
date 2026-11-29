@@ -8,6 +8,7 @@ import reviewReducer from "./slices/reviewSlice";
 import categoryReducer from "./slices/categorySlice";
 import subcategoryReducer from "./slices/subcategorySlice";
 import favoriteReducer from "./slices/favoriteSlice";
+import languageReducer from "./slices/languageSlice";
 
 
 
@@ -22,6 +23,7 @@ export const store = configureStore({
         categorySlice:categoryReducer,
         subcategorySlice:subcategoryReducer,
         favoriteSlice:favoriteReducer,
+        languageSlice:languageReducer,
     }
 })
 

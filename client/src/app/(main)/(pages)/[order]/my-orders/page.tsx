@@ -4,11 +4,12 @@ import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/redux/store";
 import { fetchMyOrders } from "@/redux/slices/orderSlice";
 import { DisplayPriceInBdt } from "@/utils/DisplayPriceInBdt";
-import { orderStatusLabel } from "@/app/common/orderStatus";
+import { translatedOrderStatusLabel } from "@/app/common/orderStatus";
 import { format } from "date-fns";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Loader from "@/app/(main)/components/UI/Loader";
+import { useTranslation } from "@/i18n/useTranslation";
 
 const statusStyle = (status: string) => {
     if (status === "Delivered") return "bg-secondary-light text-secondary";
@@ -17,6 +18,7 @@ const statusStyle = (status: string) => {
 };
 
 const MyOrdersPage = () => {
+    const { t } = useTranslation();
     const dispatch = useDispatch<AppDispatch>();
     const router = useRouter();
     const { orders, myOrdersStatus, myOrdersError } = useSelector((state: RootState) => state.orderSlice);
@@ -50,12 +52,12 @@ const MyOrdersPage = () => {
     if (myOrdersError) {
         return (
             <div className="bg-background text-center py-24">
-                <p className="text-red-600 font-light">Failed to load orders: {myOrdersError}</p>
+                <p className="text-red-600 font-light">{t('orders.failedToLoad')} {myOrdersError}</p>
                 <button
                     onClick={() => dispatch(fetchMyOrders())}
                     className="mt-4 bg-secondary hover:bg-secondary-hover text-background px-6 py-3 text-[11px] tracking-[.18em] transition-colors"
                 >
-                    TRY AGAIN
+                    {t('orders.tryAgain')}
                 </button>
             </div>
         );
@@ -64,8 +66,8 @@ const MyOrdersPage = () => {
     if (!orders || orders.length === 0) {
         return (
             <div className="bg-background text-center py-24">
-                <p className="text-foreground font-light">You haven&apos;t placed any orders yet.</p>
-                <a href="/products" className="text-secondary font-medium underline mt-2 inline-block">Start shopping</a>
+                <p className="text-foreground font-light">{t('orders.noOrdersYet')}</p>
+                <a href="/products" className="text-secondary font-medium underline mt-2 inline-block">{t('orders.startShopping')}</a>
             </div>
         );
     }
@@ -73,7 +75,7 @@ const MyOrdersPage = () => {
     return (
         <div className="bg-background min-h-screen py-10">
             <div className="container mx-auto px-6">
-                <h1 className="font-secondary text-4xl text-title mb-8">Your orders</h1>
+                <h1 className="font-secondary text-4xl text-title mb-8">{t('orders.yourOrders')}</h1>
                 <div className="flex flex-col gap-4">
                     {orders.map((order: any) => (
                         <div key={order.id} className="border border-primary-hover bg-white overflow-hidden">
@@ -90,7 +92,7 @@ const MyOrdersPage = () => {
                                 <div className="text-right">
                                     <p className="text-title font-medium">{DisplayPriceInBdt(order.total)}</p>
                                     <span className={`text-xs font-medium px-2.5 py-0.5 rounded-full inline-block mt-1 ${statusStyle(order.orderStatus)}`}>
-                                        {orderStatusLabel(order.orderStatus)}
+                                        {translatedOrderStatusLabel(order.orderStatus, t)}
                                     </span>
                                 </div>
                             </div>
@@ -99,7 +101,7 @@ const MyOrdersPage = () => {
                                 <div className="p-5 border-t border-primary-hover">
                                     <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                                         <div>
-                                            <h3 className="text-[11px] tracking-[.18em] text-accent mb-2">DELIVERY</h3>
+                                            <h3 className="text-[11px] tracking-[.18em] text-accent mb-2">{t('orders.delivery')}</h3>
                                             <p className="text-sm text-paragraph font-light">{order.email} · {order.phone}</p>
                                             <p className="text-sm text-paragraph font-light">{order.shippingAddress}</p>
                                         </div>
@@ -108,11 +110,11 @@ const MyOrdersPage = () => {
                                             onClick={(e) => e.stopPropagation()}
                                             className="bg-secondary hover:bg-secondary-hover text-background px-5 py-2.5 text-[11px] tracking-[.18em] transition-colors shrink-0"
                                         >
-                                            TRACK ORDER
+                                            {t('orders.trackOrder')}
                                         </Link>
                                     </div>
                                     <div>
-                                        <h3 className="text-[11px] tracking-[.18em] text-accent mb-3">ITEMS</h3>
+                                        <h3 className="text-[11px] tracking-[.18em] text-accent mb-3">{t('orders.itemsHeading')}</h3>
                                         <div className="flex flex-col gap-3">
                                             {order.items.map((item: any) => {
                                                 const options = [item.swatchLabel, item.variantLabel].filter(Boolean).join(" · ");
@@ -131,7 +133,7 @@ const MyOrdersPage = () => {
                                                                 <p className="text-[12px] text-accent font-light mt-0.5">{options}</p>
                                                             )}
                                                             <p className="text-[12.5px] text-foreground font-light mt-1">
-                                                                Qty {item.quantity} × {DisplayPriceInBdt(item.price)}
+                                                                {t('orders.qty')} {item.quantity} × {DisplayPriceInBdt(item.price)}
                                                             </p>
                                                         </div>
                                                         <p className="text-[14px] text-title whitespace-nowrap">{DisplayPriceInBdt(item.total)}</p>
@@ -141,9 +143,9 @@ const MyOrdersPage = () => {
                                         </div>
                                     </div>
                                     <div className="mt-5 pt-4 border-t border-primary-hover flex flex-col items-end gap-1">
-                                        <p className="text-[13px] text-foreground font-light">Subtotal: {DisplayPriceInBdt(order.subtotal)}</p>
-                                        <p className="font-secondary text-xl text-title">Total: {DisplayPriceInBdt(order.total)}</p>
-                                        <p className="text-[12px] text-accent font-light">Payment: {order.paymentMethod} · Status: {order.paymentStatus}</p>
+                                        <p className="text-[13px] text-foreground font-light">{t('orders.subtotalLine')} {DisplayPriceInBdt(order.subtotal)}</p>
+                                        <p className="font-secondary text-xl text-title">{t('orders.totalLine')} {DisplayPriceInBdt(order.total)}</p>
+                                        <p className="text-[12px] text-accent font-light">{t('orders.paymentLine')} {order.paymentMethod} · {t('orders.statusLine')} {order.paymentStatus}</p>
                                     </div>
                                 </div>
                             )}

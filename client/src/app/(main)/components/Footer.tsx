@@ -5,23 +5,26 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { IoCall, IoMail, IoLocationSharp } from 'react-icons/io5';
 import { FaFacebookF, FaInstagram } from 'react-icons/fa';
+import { useTranslation } from '@/i18n/useTranslation';
+import { TranslationKey } from '@/i18n/translations';
 
-const SHOP_LINKS = [
-    { label: 'Scented candles', href: '/products?category=candles' },
-    { label: 'Jewellery', href: '/products?category=jewellery' },
-    { label: 'Gift sets', href: '/products?category=gift-sets' },
-    { label: 'Corporate gifting', href: '/events' },
+const SHOP_LINKS: { labelKey: TranslationKey; href: string }[] = [
+    { labelKey: 'footer.link.scentedCandles', href: '/products?category=candles' },
+    { labelKey: 'footer.link.jewellery', href: '/products?category=jewellery' },
+    { labelKey: 'footer.link.giftSets', href: '/products?category=gift-sets' },
+    { labelKey: 'footer.link.corporateGifting', href: '/events' },
 ]
 
-const HELP_LINKS = [
-    { label: 'Delivery', href: '/contact-us' },
-    { label: 'Returns', href: '/contact-us' },
-    { label: 'Candle care', href: '/blog' },
-    { label: 'FAQ', href: '/faq' },
-    { label: 'Contact us', href: '/contact-us' },
+const HELP_LINKS: { labelKey: TranslationKey; href: string }[] = [
+    { labelKey: 'footer.link.delivery', href: '/contact-us' },
+    { labelKey: 'footer.link.returns', href: '/contact-us' },
+    { labelKey: 'footer.link.candleCare', href: '/blog' },
+    { labelKey: 'footer.link.faq', href: '/faq' },
+    { labelKey: 'footer.link.contactUs', href: '/contact-us' },
 ]
 
 const Footer = () => {
+    const { t } = useTranslation()
     return (
         <footer className="w-full bg-secondary pt-12 text-secondary-light">
 
@@ -34,41 +37,41 @@ const Footer = () => {
                         <Image src={logo} alt="Touhfaye" className="w-24 h-24 object-contain" />
                     </div>
                     <p className="text-secondary-light/80 text-sm leading-relaxed max-w-[32ch]">
-                        Gifts that speak from the heart. Candles, jewellery and keepsakes, wrapped and delivered across Bangladesh.
+                        {t('footer.tagline')}
                     </p>
                 </div>
 
                 {/* Shop column */}
                 <div className="flex flex-col gap-4">
-                    <h3 className="text-[10.5px] font-medium uppercase tracking-[.2em] text-secondary-light/60 mb-1">Shop</h3>
+                    <h3 className="text-[10.5px] font-medium uppercase tracking-[.2em] text-secondary-light/60 mb-1">{t('footer.shopHeading')}</h3>
                     {SHOP_LINKS.map((link) => (
                         <Link
-                            key={link.label}
+                            key={link.labelKey}
                             href={link.href}
                             className="text-secondary-light text-sm font-light hover:text-accent-light transition-colors"
                         >
-                            {link.label}
+                            {t(link.labelKey)}
                         </Link>
                     ))}
                 </div>
 
                 {/* Help column */}
                 <div className="flex flex-col gap-4">
-                    <h3 className="text-[10.5px] font-medium uppercase tracking-[.2em] text-secondary-light/60 mb-1">Help</h3>
+                    <h3 className="text-[10.5px] font-medium uppercase tracking-[.2em] text-secondary-light/60 mb-1">{t('footer.helpHeading')}</h3>
                     {HELP_LINKS.map((link) => (
                         <Link
-                            key={link.label}
+                            key={link.labelKey}
                             href={link.href}
                             className="text-secondary-light text-sm font-light hover:text-accent-light transition-colors"
                         >
-                            {link.label}
+                            {t(link.labelKey)}
                         </Link>
                     ))}
                 </div>
 
                 {/* Contact info */}
                 <div className="flex flex-col gap-4">
-                    <h3 className="text-[10.5px] font-medium uppercase tracking-[.2em] text-secondary-light/60 mb-1">Get in touch</h3>
+                    <h3 className="text-[10.5px] font-medium uppercase tracking-[.2em] text-secondary-light/60 mb-1">{t('footer.contactHeading')}</h3>
                     <div className="flex flex-col gap-3 text-sm font-light text-secondary-light">
                         <a href="tel:+8801613696715" className="flex items-center gap-2 hover:text-accent-light transition-colors">
                             <IoCall className="shrink-0" size={16} />
@@ -104,11 +107,11 @@ const Footer = () => {
             {/* Bottom bar */}
             <div className="border-t border-secondary-hover mt-5">
                 <div className="container mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-secondary-light/60">
-                    <p className="py-5">© {new Date().getFullYear()} Touhfaye</p>
+                    <p className="py-5">© {new Date().getFullYear()} {t('footer.copyright')}</p>
                     <div className="flex items-center gap-4">
-                        <span>Cash on delivery · bKash · Nagad</span>
+                        <span>{t('footer.paymentNote')}</span>
                         <span>·</span>
-                        <span>Delivered nationwide</span>
+                        <span>{t('footer.deliveryNote')}</span>
                     </div>
                 </div>
             </div>
