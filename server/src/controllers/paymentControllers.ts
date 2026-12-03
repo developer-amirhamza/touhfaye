@@ -24,6 +24,7 @@ type CartItemWithProduct = {
     product: {
         id: string;
         title: string;
+        titleBn?: string | null;
         price: number;
         discount?: number | null;
         variants?: unknown;
@@ -107,6 +108,7 @@ export const createCheckoutSession = async (req: AuthRequest, res: Response) => 
                     create: resolvedItems.map(({ item, unitPrice }) => ({
                         productId: item.product.id,
                         productName: item.product.title,
+                        productNameBn: item.product.titleBn || null,
                         productImage: item.product.images[0] || null,
                         variantLabel: item.variantLabel || null,
                         swatchLabel: item.swatchLabel || null,

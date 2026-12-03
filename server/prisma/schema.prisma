@@ -176,6 +176,13 @@ model Product {
   // on the product page below the gallery/buy box, separate from the
   // short plain-text `description` used in cards and listings.
   longDescription String?
+  // Optional Bangla versions of the customer-facing text, shown whenever the
+  // storefront language isn't English (falls back to the English field when
+  // empty). Regional dialects reuse these — there are no per-dialect copies.
+  titleBn           String?
+  descriptionBn     String?
+  longDescriptionBn String?
+  keyFeaturesBn     String[] @default([])
   price         Float
   discount      Float?
   stock         Int          @default(0)
@@ -348,6 +355,8 @@ model OrderItem {
   orderId      String
   productId    String
   productName  String
+  // Snapshot of Product.titleBn at order time, like productName.
+  productNameBn String?
   productImage String?
   // Which priced variant (Product.variants[].label) was bought, or null for
   // a plain single-price product — kept as a snapshot since Product.variants

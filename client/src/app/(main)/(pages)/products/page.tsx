@@ -43,7 +43,7 @@ const SORTS: { value: string; labelKey: TranslationKey }[] = [
 ];
 
 const ProductsContent = () => {
-    const { t: translate } = useTranslation();
+    const { t: translate, localized } = useTranslation();
     const searchParams = useSearchParams();
     const router = useRouter();
     const dispatch = useDispatch<AppDispatch>();
@@ -430,7 +430,7 @@ const ProductsContent = () => {
                                                 <Link href={url} className="absolute inset-0 block">
                                                     <img
                                                         src={product.images?.[0]}
-                                                        alt={product.title}
+                                                        alt={localized(product, 'title')}
                                                         className="w-full h-full object-cover"
                                                     />
                                                 </Link>
@@ -457,7 +457,7 @@ const ProductsContent = () => {
 
                                             <div className="flex justify-between items-baseline gap-2.5 mt-3.75 px-4">
                                                 <Link href={url} className="font-secondary text-[16.5px] leading-tight text-title line-clamp-1">
-                                                    {product.title}
+                                                    {localized(product, 'title')}
                                                 </Link>
                                                 <span className="text-sm text-paragraph whitespace-nowrap">{DisplayPriceInBdt(finalPrice)}</span>
                                             </div>

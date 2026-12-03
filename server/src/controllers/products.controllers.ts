@@ -71,9 +71,21 @@ const parseSwatchesInput = (raw: unknown): { name: string; image: string }[] | n
     });
 };
 
+// Optional text field: a non-empty trimmed string, null to clear, or
+// undefined when the request didn't include it (leave unchanged on update).
+const optionalText = (value: unknown): string | null | undefined => {
+    if (value === undefined) return undefined;
+    return typeof value === "string" && value.trim() ? value.trim() : null;
+};
+
+const textList = (value: unknown): string[] | undefined =>
+    Array.isArray(value)
+        ? value.filter((v): v is string => typeof v === "string" && !!v.trim()).map((v) => v.trim())
+        : undefined;
+
 export const createProduct = async (req: Request, res: Response) => {
     try {
-        const { title, price, description, longDescription, colors, sizes, discount, more_details, category, stock, images, videos, categoryId, subcategoryId, variants, swatchLabel, swatches, slug: requestedSlug, metaTitle, metaDescription, collectionTag } = req.body;
+        const { title, price, description, longDescription, colors, sizes, discount, more_details, category, stock, images, videos, categoryId, subcategoryId, variants, swatchLabel, swatches, slug: requestedSlug, metaTitle, metaDescription, collectionTag, keyFeatures, titleBn, descriptionBn, longDescriptionBn, keyFeaturesBn } = req.body;
         if (typeof title !== "string" || !title.trim() || price === undefined || price === null || price === "") {
             return errorHandler(res, 400, "Please provide the required fields", true)
         }
@@ -128,6 +140,11 @@ export const createProduct = async (req: Request, res: Response) => {
                 swatchLabel: swatchLabelTrimmed || null,
                 swatches: swatchRows && swatchRows.length > 0 ? swatchRows : undefined,
                 position,
+                keyFeatures: textList(keyFeatures) ?? [],
+                titleBn: optionalText(titleBn) ?? null,
+                descriptionBn: optionalText(descriptionBn) ?? null,
+                longDescriptionBn: optionalText(longDescriptionBn) ?? null,
+                keyFeaturesBn: textList(keyFeaturesBn) ?? [],
             }
         });
         return errorHandler(res, 200, "Tha product has been created successfully!", false, newProduct)
@@ -142,7 +159,8 @@ export const updateProduct = async (req: Request, res: Response) => {
     const { id, title, price, description, longDescription, colors, sizes, discount,
             more_details, categoryId, subcategoryId, stock, images, videos, isActive, variants,
             swatchLabel, swatches,
-            slug: requestedSlug, metaTitle, metaDescription, collectionTag } = req.body;
+            slug: requestedSlug, metaTitle, metaDescription, collectionTag,
+            keyFeatures, titleBn, descriptionBn, longDescriptionBn, keyFeaturesBn } = req.body;
 
     if (typeof id !== "string" || !id.trim()) return errorHandler(res, 400, "Product id is required", true);
     const existing = await prisma.product.findUnique({ where: { id } });
@@ -232,6 +250,11 @@ export const updateProduct = async (req: Request, res: Response) => {
         swatches: swatchRows !== undefined ? (swatchRows && swatchRows.length > 0 ? swatchRows : Prisma.JsonNull) : undefined,
         metaTitle: metaTitle !== undefined ? (metaTitle || null) : undefined,
         metaDescription: metaDescription !== undefined ? (metaDescription || null) : undefined,
+        keyFeatures: textList(keyFeatures),
+        titleBn: optionalText(titleBn),
+        descriptionBn: optionalText(descriptionBn),
+        longDescriptionBn: optionalText(longDescriptionBn),
+        keyFeaturesBn: textList(keyFeaturesBn),
       },
     });
     return errorHandler(res, 200, "Product updated successfully", false, updated);
@@ -283,6 +306,10 @@ export const duplicateProduct = async (req: Request, res: Response) => {
                 videos: source.videos,
                 description: source.description,
                 longDescription: source.longDescription,
+                titleBn: source.titleBn,
+                descriptionBn: source.descriptionBn,
+                longDescriptionBn: source.longDescriptionBn,
+                keyFeaturesBn: source.keyFeaturesBn,
                 price: source.price,
                 discount: source.discount,
                 stock: source.stock,

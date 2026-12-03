@@ -38,7 +38,7 @@ const PAY_METHODS: { value: PayMethod; labelKey: TranslationKey; noteKey: Transl
 ];
 
 const CheckoutPage = () => {
-  const { t } = useTranslation();
+  const { t, localized } = useTranslation();
   const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();
   const { cart, status: cartStatus } = useSelector((state: RootState) => state.cartSlice);
@@ -290,11 +290,11 @@ const CheckoutPage = () => {
                 <div key={item.id} className="flex gap-3 items-center">
                   <div className="w-12 aspect-4/5 flex-none bg-primary overflow-hidden">
                     {item.product.images?.[0] && (
-                      <img src={item.product.images[0]} alt={item.product.title} className="w-full h-full object-cover" />
+                      <img src={item.product.images[0]} alt={localized(item.product, 'title')} className="w-full h-full object-cover" />
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-[13.5px] text-title truncate">{item.product.title}</div>
+                    <div className="text-[13.5px] text-title truncate">{localized(item.product, 'title')}</div>
                     <div className="text-[11.5px] text-accent font-light mt-0.5">
                       {item.variantLabel ? `${item.variantLabel} · ` : ''}{t('common.qty')} {item.quantity}
                     </div>

@@ -19,7 +19,7 @@ interface Type {
 }
 
 const CartMenu: React.FC<Type> = ({ close }) => {
-    const { t } = useTranslation();
+    const { t, localized } = useTranslation();
     const dispatch = useDispatch<AppDispatch>();
     const { cart, status } = useSelector((state: RootState) => state.cartSlice);
     const user = useSelector((state: RootState) => state.userSlice);
@@ -87,11 +87,11 @@ const CartMenu: React.FC<Type> = ({ close }) => {
                                             <img
                                                 className="object-scale-down rounded-md"
                                                 src={item.product?.images?.[0] || "/placeholder.png"}
-                                                alt={item.product.title}
+                                                alt={localized(item.product, 'title')}
                                             />
                                         </div>
                                         <div className="w-full text-xs max-w-sm">
-                                            <p className="text-ellipsis text-title line-clamp-2">{item.product.title}</p>
+                                            <p className="text-ellipsis text-title line-clamp-2">{localized(item.product, 'title')}</p>
                                             {(item.variantLabel || item.swatchLabel) && (
                                                 <p className="text-paragraph">
                                                     {[item.swatchLabel, item.variantLabel].filter(Boolean).join(' · ')}

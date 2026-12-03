@@ -21,7 +21,7 @@ import { useTranslation } from '@/i18n/useTranslation';
 
 
 const ProductDetailsPage = () => {
-    const { t, formatDate } = useTranslation();
+    const { t, formatDate, localized, localizedList } = useTranslation();
     const params = useParams();
     // Standing gifting-policy accordion, shown on every product (not fetched).
     const infoAccordion: FaqItem[] = [
@@ -228,7 +228,7 @@ const ProductDetailsPage = () => {
         <main className="bg-background min-h-screen">
             <div className="max-w-[1240px] mx-auto px-7 pt-7 text-[10.5px] tracking-[.26em] text-accent">
                 <Link href="/products" className="cursor-pointer">{t('header.shop')}</Link>
-                {categoryLabel && <> / {categoryLabel.toUpperCase()}</>} / {(data.title || '').toUpperCase()}
+                {categoryLabel && <> / {categoryLabel.toUpperCase()}</>} / {localized(data, 'title').toUpperCase()}
             </div>
 
             <section className="max-w-[1240px] mx-auto px-7 pt-6.5 pb-19 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] gap-12 items-start">
@@ -272,10 +272,10 @@ const ProductDetailsPage = () => {
                     </div>
                 </div>
 
-                {data.longDescription && (
+                {localized(data, 'longDescription') && (
                     <div
                         className="mt-7 text-[#3F3A30] font-light text-[15px] leading-[1.85] [&>*+*]:mt-4.5 [&_a]:text-title [&_a]:no-underline [&_a:hover]:underline [&_h2]:font-secondary [&_h2]:text-title [&_h2]:text-xl [&_h2]:font-normal [&_h3]:font-secondary [&_h3]:text-title [&_h3]:text-lg [&_h3]:font-normal"
-                        dangerouslySetInnerHTML={{ __html: data.longDescription }}
+                        dangerouslySetInnerHTML={{ __html: localized(data, 'longDescription') }}
                     />
                 )}
                 </div>
@@ -285,7 +285,7 @@ const ProductDetailsPage = () => {
                     {familyLabel && (
                         <div className="text-[10.5px] tracking-[.24em] text-accent">{familyLabel.toUpperCase()}</div>
                     )}
-                    <h1 className="font-secondary text-4xl leading-[1.12] mt-3 text-title font-normal">{data.title}</h1>
+                    <h1 className="font-secondary text-4xl leading-[1.12] mt-3 text-title font-normal">{localized(data, 'title')}</h1>
 
                     <div
                         role="button"
@@ -306,13 +306,13 @@ const ProductDetailsPage = () => {
                         <p className="text-sm text-paragraph mt-1">{data.pricingNotes}</p>
                     )}
 
-                    {data.description && (
-                        <p className="text-[15px] leading-[1.8] text-paragraph font-light max-w-[46ch] mt-5.5">{data.description}</p>
+                    {localized(data, 'description') && (
+                        <p className="text-[15px] leading-[1.8] text-paragraph font-light max-w-[46ch] mt-5.5">{localized(data, 'description')}</p>
                     )}
 
-                    {data.keyFeatures?.length > 0 && (
+                    {localizedList(data, 'keyFeatures').length > 0 && (
                         <div className="flex flex-col gap-2 mt-4">
-                            {data.keyFeatures.map((feature: string, idx: number) => (
+                            {localizedList(data, 'keyFeatures').map((feature: string, idx: number) => (
                                 <div key={idx} className="flex gap-2.5 text-[13.5px] text-paragraph font-light leading-snug">
                                     <span className="text-secondary shrink-0">✓</span>
                                     {feature}
@@ -553,7 +553,7 @@ const ProductDetailsPage = () => {
                                         <div className="relative aspect-square bg-primary overflow-hidden">
                                             <Link href={rUrl} className="absolute inset-0">
                                                 {p.images?.[0] && (
-                                                    <img src={p.images[0]} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                                                    <img src={p.images[0]} alt={localized(p, 'title')} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                                                 )}
                                             </Link>
                                             <FavoriteButton
@@ -563,7 +563,7 @@ const ProductDetailsPage = () => {
                                             />
                                         </div>
                                         <Link href={rUrl} className="flex justify-between gap-3 mt-3 items-baseline">
-                                            <span className="font-secondary text-[15px] text-title leading-snug line-clamp-1">{p.title}</span>
+                                            <span className="font-secondary text-[15px] text-title leading-snug line-clamp-1">{localized(p, 'title')}</span>
                                             <span className="text-[13px] text-paragraph whitespace-nowrap">{DisplayPriceInBdt(getDisplayPrice(p))}</span>
                                         </Link>
                                     </div>

@@ -61,7 +61,7 @@ interface FeaturedCollectionsProps {
 }
 
 const FeaturedCollections: React.FC<FeaturedCollectionsProps> = ({ tags }) => {
-    const { t } = useTranslation();
+    const { t, localized } = useTranslation();
     const [byTag, setByTag] = useState<Record<string, any[]>>({});
     const sections = tags ? SECTIONS.filter((s) => tags.includes(s.tag)) : SECTIONS;
 
@@ -108,7 +108,7 @@ const FeaturedCollections: React.FC<FeaturedCollectionsProps> = ({ tags }) => {
                                             <div className="relative w-full aspect-square bg-primary overflow-hidden">
                                                 <Link href={url} className="absolute inset-0">
                                                     {p.images?.[0] && (
-                                                        <img src={p.images[0]} alt={p.title} className="w-full h-full object-cover" />
+                                                        <img src={p.images[0]} alt={localized(p, 'title')} className="w-full h-full object-cover" />
                                                     )}
                                                 </Link>
                                                 {hasDiscount && (
@@ -119,7 +119,7 @@ const FeaturedCollections: React.FC<FeaturedCollectionsProps> = ({ tags }) => {
                                                 <FavoriteButton product={p} size={20} className="absolute top-2.5 right-2.5 text-secondary" />
                                             </div>
                                             <Link href={url} className="text-[15.5px] text-title mt-4.5 w-full px-4 truncate">
-                                                {p.title}
+                                                {localized(p, 'title')}
                                             </Link>
                                             <div className="flex gap-2.5 items-baseline justify-center mt-2 text-[15.5px] text-title">
                                                 <span>{DisplayPriceInBdt(finalPrice)}</span>

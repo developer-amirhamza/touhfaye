@@ -16,7 +16,7 @@ import { useTranslation } from '@/i18n/useTranslation';
 interface Type { data: any }
 
 const ProductCard: React.FC<Type> = ({ data }) => {
-    const { t } = useTranslation();
+    const { t, localized } = useTranslation();
     const router = useRouter();
     const url = `/product/${validURLConvert(data.title)}_${data.id}`;
 
@@ -36,7 +36,7 @@ const ProductCard: React.FC<Type> = ({ data }) => {
             <div className="relative bg-[#d6cdc4] overflow-hidden" style={{ aspectRatio: '3/3.5' }}>
                 <img
                     src={data?.images?.[0]}
-                    alt={data?.title}
+                    alt={localized(data, 'title')}
                     className="w-full h-full object-center group-hover:scale-[1.05] transition-transform duration-500"
                 />
 
@@ -69,7 +69,7 @@ const ProductCard: React.FC<Type> = ({ data }) => {
                     </span>
                 )}
                 <h3 className="text-[14px] font-semibold text-secondary leading-snug line-clamp-1">
-                    {data?.title}
+                    {localized(data, 'title')}
                 </h3>
 
                 {/* {data?.description && (

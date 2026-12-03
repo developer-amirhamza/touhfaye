@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useTranslation } from "@/i18n/useTranslation";
 
 export default function CartPage() {
-  const { t } = useTranslation();
+  const { t, localized } = useTranslation();
   const dispatch = useDispatch<AppDispatch>();
   const { cart, status, error } = useSelector((state: RootState) => state.cartSlice);
 
@@ -60,11 +60,11 @@ export default function CartPage() {
                 <div className="flex gap-4 items-center min-w-0">
                   <div className="w-16 aspect-[4/5] flex-none bg-primary overflow-hidden">
                     {item.product.images?.[0] && (
-                      <img src={item.product.images[0]} alt={item.product.title} className="w-full h-full object-cover" />
+                      <img src={item.product.images[0]} alt={localized(item.product, 'title')} className="w-full h-full object-cover" />
                     )}
                   </div>
                   <div className="min-w-0">
-                    <div className="font-secondary text-[16px] text-title truncate">{item.product.title}</div>
+                    <div className="font-secondary text-[16px] text-title truncate">{localized(item.product, 'title')}</div>
                     {(item.variantLabel || item.swatchLabel) && (
                       <div className="text-[12px] text-accent font-light mt-0.5">
                         {[item.swatchLabel, item.variantLabel].filter(Boolean).join(' · ')}

@@ -19,7 +19,7 @@ interface Props {
 // Matches the design mock's "Favourites drawer" — a slide-out panel from the
 // right, same treatment as the cart drawer.
 const FavoritesDrawer: React.FC<Props> = ({ close }) => {
-    const { t } = useTranslation();
+    const { t, localized } = useTranslation();
     const dispatch = useDispatch<AppDispatch>();
     const router = useRouter();
     const { items } = useSelector((state: RootState) => state.favoriteSlice);
@@ -83,11 +83,11 @@ const FavoritesDrawer: React.FC<Props> = ({ close }) => {
                             return (
                                 <div key={item.id} className="flex gap-4 items-center py-4.5 border-b border-primary-hover">
                                     <Link href={url} onClick={close} className="w-18 aspect-[4/5] flex-none bg-primary overflow-hidden">
-                                        {item.image && <img src={item.image} alt={item.title} className="w-full h-full object-cover" />}
+                                        {item.image && <img src={item.image} alt={localized(item, 'title')} className="w-full h-full object-cover" />}
                                     </Link>
                                     <div className="flex-1 min-w-0">
                                         <Link href={url} onClick={close} className="font-secondary text-[15px] text-title leading-snug line-clamp-2">
-                                            {item.title}
+                                            {localized(item, 'title')}
                                         </Link>
                                         {item.pack && <div className="text-[12px] text-accent font-light mt-1">{item.pack}</div>}
                                         <div className="flex items-center justify-between gap-2.5 mt-2.5">

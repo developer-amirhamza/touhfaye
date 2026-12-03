@@ -45,6 +45,12 @@ const ProductCreatePage = () => {
     const [price, setPrice] = useState('');
     const [description, setDescription] = useState('');
     const [longDescription, setLongDescription] = useState('');
+    // Optional Bangla versions, shown on the storefront for every non-English language.
+    const [titleBn, setTitleBn] = useState('');
+    const [descriptionBn, setDescriptionBn] = useState('');
+    const [longDescriptionBn, setLongDescriptionBn] = useState('');
+    const [keyFeaturesBn, setKeyFeaturesBn] = useState<string[]>([]);
+    const [featureBnInput, setFeatureBnInput] = useState('');
     const [swatchLabel, setSwatchLabel] = useState('');
     const [swatches, setSwatches] = useState<Swatch[]>([]);
     const [swatchNameInput, setSwatchNameInput] = useState('');
@@ -180,6 +186,15 @@ const ProductCreatePage = () => {
     const removeFeature = (feature: string) => {
         setKeyFeatures(keyFeatures.filter(f => f !== feature));
     };
+    const addFeatureBn = () => {
+        if (featureBnInput.trim() && !keyFeaturesBn.includes(featureBnInput.trim())) {
+            setKeyFeaturesBn([...keyFeaturesBn, featureBnInput.trim()]);
+            setFeatureBnInput('');
+        }
+    };
+    const removeFeatureBn = (feature: string) => {
+        setKeyFeaturesBn(keyFeaturesBn.filter(f => f !== feature));
+    };
 
     const addImage = (url: string) => {
         if (!images.includes(url)) {
@@ -222,6 +237,10 @@ const ProductCreatePage = () => {
             absorbency: absorbency || undefined,
             pricingNotes: pricingNotes || undefined,
             keyFeatures: keyFeatures.length ? keyFeatures : undefined,
+            titleBn: titleBn || undefined,
+            descriptionBn: descriptionBn || undefined,
+            longDescriptionBn: longDescriptionBn || undefined,
+            keyFeaturesBn: keyFeaturesBn.length ? keyFeaturesBn : undefined,
             variants: variants.length ? variants.map(v => ({ label: v.label, price: parseFloat(v.price) })) : undefined,
             collectionTag: collectionTag || undefined,
         };
@@ -517,6 +536,58 @@ const ProductCreatePage = () => {
                                 <button type="button" onClick={() => removeFeature(feature)} className="text-red-500">✕</button>
                             </div>
                         ))}
+                    </div>
+                </div>
+
+                {/* Bangla version — shown on the storefront for বাংলা and every regional dialect */}
+                <div className="border rounded p-4 space-y-4 bg-gray-50">
+                    <div>
+                        <h2 className="font-semibold">Bangla version (optional)</h2>
+                        <p className="text-xs text-neutral-500 mt-1">
+                            Shown to customers who pick বাংলা or any regional language. Leave a field empty to show the English text instead.
+                        </p>
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium mb-1">Title (বাংলা)</label>
+                        <input
+                            type="text"
+                            value={titleBn}
+                            onChange={(e) => setTitleBn(e.target.value)}
+                            className="w-full border rounded px-3 py-2 bg-white"
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium mb-1">Description (বাংলা)</label>
+                        <textarea
+                            rows={4}
+                            value={descriptionBn}
+                            onChange={(e) => setDescriptionBn(e.target.value)}
+                            className="w-full border rounded px-3 py-2 bg-white"
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium mb-1">Long description (বাংলা)</label>
+                        <RichTextEditor value={longDescriptionBn} onChange={setLongDescriptionBn} />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium mb-1">Key features (বাংলা)</label>
+                        <div className="flex gap-2 mb-2">
+                            <input
+                                type="text"
+                                value={featureBnInput}
+                                onChange={(e) => setFeatureBnInput(e.target.value)}
+                                className="flex-1 border rounded px-3 py-2 bg-white"
+                            />
+                            <button type="button" onClick={addFeatureBn} className="bg-blue-600 text-white px-4 rounded">Add</button>
+                        </div>
+                        <div className="space-y-1">
+                            {keyFeaturesBn.map((feature) => (
+                                <div key={feature} className="bg-white p-2 rounded flex justify-between items-center">
+                                    <span>{feature}</span>
+                                    <button type="button" onClick={() => removeFeatureBn(feature)} className="text-red-500">✕</button>
+                                </div>
+                            ))}
+                        </div>
                     </div>
                 </div>
 

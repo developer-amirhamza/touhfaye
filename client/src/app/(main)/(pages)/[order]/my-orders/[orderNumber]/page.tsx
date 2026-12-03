@@ -27,7 +27,7 @@ const STEP_LABEL_KEYS: Record<string, TranslationKey> = {
 };
 
 const OrderTrackingPage = () => {
-    const { t, formatDate } = useTranslation();
+    const { t, formatDate, localized } = useTranslation();
     const params = useParams();
     const orderNumber = (Array.isArray(params.orderNumber) ? params.orderNumber[0] : params.orderNumber) as string;
     const dispatch = useDispatch<AppDispatch>();
@@ -177,12 +177,12 @@ const OrderTrackingPage = () => {
                                     {item.productImage && (
                                         <img
                                             src={item.productImage}
-                                            alt={item.productName}
+                                            alt={localized(item, 'productName')}
                                             className="w-16 h-16 object-cover flex-none bg-primary"
                                         />
                                     )}
                                     <div className="flex-1">
-                                        <p className="text-[14px] text-title">{item.productName}</p>
+                                        <p className="text-[14px] text-title">{localized(item, 'productName')}</p>
                                         {options && (
                                             <p className="text-[12px] text-accent font-light mt-0.5">{options}</p>
                                         )}

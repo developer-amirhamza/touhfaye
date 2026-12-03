@@ -45,5 +45,29 @@ export const useTranslation = () => {
         [locale]
     );
 
-    return { t, language, setLanguage, formatDate };
+    // Admin-authored text (product name/description, order item names) has an
+    // optional Bangla twin stored as `<field>Bn`. Every non-English language
+    // shows it when present, otherwise falls back to the English field.
+    const localized = useCallback(
+        (obj: any, field: string): string => {
+            if (!obj) return "";
+            if (language !== "en") {
+                const bn = obj[`${field}Bn`];
+                if (typeof bn === "string" && bn.trim()) return bn;
+            }
+            return obj[field] ?? "";
+        },
+        [language]
+    );
+
+    const localizedList = useCallback(
+        (obj: any, field: string): string[] => {
+            const bn = obj?.[`${field}Bn`];
+            if (language !== "en" && Array.isArray(bn) && bn.length > 0) return bn;
+            return Array.isArray(obj?.[field]) ? obj[field] : [];
+        },
+        [language]
+    );
+
+    return { t, language, setLanguage, formatDate, localized, localizedList };
 };

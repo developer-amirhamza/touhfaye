@@ -11,6 +11,7 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 export interface FavoriteItem {
     id: string;
     title: string;
+    titleBn?: string | null;
     price: number;
     image?: string;
     pack?: string | null;

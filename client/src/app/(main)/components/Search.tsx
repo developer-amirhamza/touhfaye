@@ -12,6 +12,7 @@ interface SearchHit {
     id: string;
     kind: string;
     title: string;
+    titleBn?: string | null;
     sub: string;
     href: string;
 }
@@ -29,7 +30,7 @@ const DEBOUNCE_MS = 300;
 // Search icon that opens a full-width results overlay — mirrors the
 // design's takeover search panel rather than the old per-page navigation.
 const Search = () => {
-    const { t } = useTranslation();
+    const { t, localized } = useTranslation();
     const router = useRouter();
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState('');
@@ -80,6 +81,7 @@ const Search = () => {
                     id: p.id,
                     kind: 'Product',
                     title: p.title,
+                    titleBn: p.titleBn,
                     sub: [DisplayPriceInBdt(p.price), p.sizes?.length ? p.sizes.join(', ') : null]
                         .filter(Boolean)
                         .join(' · '),
@@ -183,7 +185,7 @@ const Search = () => {
                                                     {h.kind === 'Product' ? t('search.kindProduct') : h.kind === 'Blog' ? t('search.kindBlog') : h.kind}
                                                 </span>
                                                 <span className="flex-1 min-w-0">
-                                                    <span className="block text-lg font-semibold text-text-hover truncate">{h.title}</span>
+                                                    <span className="block text-lg font-semibold text-text-hover truncate">{localized(h, 'title')}</span>
                                                     {h.sub && <span className="block text-sm text-text truncate">{h.sub}</span>}
                                                 </span>
                                                 <span className="text-secondary text-xl shrink-0">→</span>
