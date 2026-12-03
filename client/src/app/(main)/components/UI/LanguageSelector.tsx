@@ -71,7 +71,7 @@ const LanguageSelector = () => {
                                         setLanguage(lang.code)
                                         setOpen(false)
                                     }}
-                                    title={!lang.reviewed ? `${lang.englishName} translations are not yet available — shown in Bangla` : undefined}
+                                    title={!lang.reviewed ? `${lang.englishName} translation is an AI best-effort approximation, not yet reviewed by a native speaker` : undefined}
                                     className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-left hover:bg-primary transition-colors ${selected ? 'text-secondary' : 'text-foreground'}`}
                                 >
                                     <span className="flex flex-col">
