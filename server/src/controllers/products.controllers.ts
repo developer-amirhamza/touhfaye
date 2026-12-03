@@ -85,7 +85,7 @@ const textList = (value: unknown): string[] | undefined =>
 
 export const createProduct = async (req: Request, res: Response) => {
     try {
-        const { title, price, description, longDescription, colors, sizes, discount, more_details, category, stock, images, videos, categoryId, subcategoryId, variants, swatchLabel, swatches, slug: requestedSlug, metaTitle, metaDescription, collectionTag, keyFeatures, titleBn, descriptionBn, longDescriptionBn, keyFeaturesBn } = req.body;
+        const { title, price, description, longDescription, colors, sizes, discount, more_details, category, stock, images, videos, categoryId, subcategoryId, variants, swatchLabel, swatches, slug: requestedSlug, metaTitle, metaDescription, collectionTag, keyFeatures, titleBn, descriptionBn, longDescriptionBn, keyFeaturesBn, pack, absorbency, pricingNotes, isActive } = req.body;
         if (typeof title !== "string" || !title.trim() || price === undefined || price === null || price === "") {
             return errorHandler(res, 400, "Please provide the required fields", true)
         }
@@ -141,6 +141,10 @@ export const createProduct = async (req: Request, res: Response) => {
                 swatches: swatchRows && swatchRows.length > 0 ? swatchRows : undefined,
                 position,
                 keyFeatures: textList(keyFeatures) ?? [],
+                pack: optionalText(pack) ?? null,
+                absorbency: optionalText(absorbency) ?? null,
+                pricingNotes: optionalText(pricingNotes) ?? null,
+                isActive: typeof isActive === "boolean" ? isActive : undefined,
                 titleBn: optionalText(titleBn) ?? null,
                 descriptionBn: optionalText(descriptionBn) ?? null,
                 longDescriptionBn: optionalText(longDescriptionBn) ?? null,
@@ -160,7 +164,8 @@ export const updateProduct = async (req: Request, res: Response) => {
             more_details, categoryId, subcategoryId, stock, images, videos, isActive, variants,
             swatchLabel, swatches,
             slug: requestedSlug, metaTitle, metaDescription, collectionTag,
-            keyFeatures, titleBn, descriptionBn, longDescriptionBn, keyFeaturesBn } = req.body;
+            keyFeatures, titleBn, descriptionBn, longDescriptionBn, keyFeaturesBn,
+            pack, absorbency, pricingNotes } = req.body;
 
     if (typeof id !== "string" || !id.trim()) return errorHandler(res, 400, "Product id is required", true);
     const existing = await prisma.product.findUnique({ where: { id } });
@@ -251,6 +256,9 @@ export const updateProduct = async (req: Request, res: Response) => {
         metaTitle: metaTitle !== undefined ? (metaTitle || null) : undefined,
         metaDescription: metaDescription !== undefined ? (metaDescription || null) : undefined,
         keyFeatures: textList(keyFeatures),
+        pack: optionalText(pack),
+        absorbency: optionalText(absorbency),
+        pricingNotes: optionalText(pricingNotes),
         titleBn: optionalText(titleBn),
         descriptionBn: optionalText(descriptionBn),
         longDescriptionBn: optionalText(longDescriptionBn),
