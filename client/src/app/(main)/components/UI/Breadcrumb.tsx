@@ -1,4 +1,6 @@
+"use client"
 import Link from 'next/link'
+import { useTranslation } from '@/i18n/useTranslation'
 
 export interface BreadcrumbItem {
     label: string
@@ -6,8 +8,9 @@ export interface BreadcrumbItem {
 }
 
 const Breadcrumb = ({ items }: { items: BreadcrumbItem[] }) => {
+    const { t } = useTranslation()
     return (
-        <nav aria-label="Breadcrumb">
+        <nav aria-label={t('common.breadcrumbLabel')}>
             <ol className="flex items-center gap-2 flex-wrap text-sm">
                 {items.map((item, i) => (
                     <li key={i} className="flex items-center gap-2">

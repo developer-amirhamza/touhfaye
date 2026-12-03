@@ -19,6 +19,7 @@ import Loader from '../../components/UI/Loader';
 import Breadcrumb from '../../components/UI/Breadcrumb';
 import FaqAccordion, { FaqItem } from '../../components/UI/FaqAccordion';
 import { useTranslation } from '@/i18n/useTranslation';
+import { TranslationKey } from '@/i18n/translations';
 
 interface Product {
     id: string;
@@ -35,10 +36,10 @@ interface Product {
     category?: { id: string; title: string; slug: string };
 }
 
-const SORTS = [
-    { value: 'newest', label: 'Newest' },
-    { value: 'price_asc', label: 'Price: Low to high' },
-    { value: 'price_desc', label: 'Price: High to low' },
+const SORTS: { value: string; labelKey: TranslationKey }[] = [
+    { value: 'newest', labelKey: 'shop.sortNewest' },
+    { value: 'price_asc', labelKey: 'shop.sortPriceAsc' },
+    { value: 'price_desc', labelKey: 'shop.sortPriceDesc' },
 ];
 
 const ProductsContent = () => {
@@ -190,14 +191,14 @@ const ProductsContent = () => {
         <>
             {categoryId && subcategories.length > 0 && (
                 <div>
-                    <div className="text-[11px] tracking-[.2em] text-title mb-3.5">COLLECTION</div>
+                    <div className="text-[11px] tracking-[.2em] text-title mb-3.5">{translate('shop.collectionHeading')}</div>
                     <div className="flex flex-col gap-1.5">
                         <button
                             onClick={() => updateFilters({ subcategory: undefined })}
                             className={`text-left text-[13.5px] flex items-center gap-2.5 py-1 ${!subcategoryId ? 'text-title font-medium' : 'text-foreground font-light'}`}
                         >
                             <span className={`w-3 h-3 border border-accent flex-none ${!subcategoryId ? 'bg-accent' : ''}`} />
-                            All
+                            {translate('shop.all')}
                         </button>
                         {subcategories.map((sub: any) => {
                             const on = subcategoryId === sub.id;
@@ -218,7 +219,7 @@ const ProductsContent = () => {
             )}
 
             <div>
-                <div className="text-[11px] tracking-[.2em] text-title mb-5.5">PRICE</div>
+                <div className="text-[11px] tracking-[.2em] text-title mb-5.5">{translate('shop.priceHeading')}</div>
                 <input
                     type="range"
                     min={0}
@@ -233,19 +234,19 @@ const ProductsContent = () => {
                 />
                 <div className="flex justify-between text-[12px] text-foreground font-light mt-2">
                     <span>৳0</span>
-                    <span>{maxPrice && Number(maxPrice) < PRICE_CEILING ? `Up to ${DisplayPriceInBdt(Number(maxPrice))}` : `${DisplayPriceInBdt(PRICE_CEILING)}+`}</span>
+                    <span>{maxPrice && Number(maxPrice) < PRICE_CEILING ? `${translate('shop.upTo')} ${DisplayPriceInBdt(Number(maxPrice))}` : `${DisplayPriceInBdt(PRICE_CEILING)}+`}</span>
                 </div>
             </div>
 
             {absorbencyOptions.length > 0 && (
                 <div>
-                    <div className="font-bold text-lg text-text-hover mb-2.5">Absorbency</div>
+                    <div className="font-bold text-lg text-text-hover mb-2.5">{translate('product.specAbsorbency')}</div>
                     <div className="flex flex-wrap gap-2">
                         <button
                             onClick={() => updateFilters({ absorbency: undefined })}
                             className={`rounded-full px-4 py-1.5 text-sm font-semibold border transition-colors ${!absorbency ? 'bg-secondary text-background border-secondary' : 'bg-transparent text-text border-primary-hover'}`}
                         >
-                            All
+                            {translate('shop.all')}
                         </button>
                         {absorbencyOptions.map((a) => {
                             const on = absorbency === a;
@@ -264,7 +265,7 @@ const ProductsContent = () => {
             )}
 
             <div>
-                <div className="text-[11px] tracking-[.2em] text-title mb-3.5">AVAILABILITY</div>
+                <div className="text-[11px] tracking-[.2em] text-title mb-3.5">{translate('shop.availabilityHeading')}</div>
                 <div className="flex flex-wrap gap-2">
                     {[
                         { label: translate('shop.all'), on: !inStockOnly, click: () => updateFilters({ inStock: undefined }) },
@@ -282,15 +283,15 @@ const ProductsContent = () => {
             </div>
 
             <div className="p-5.5 bg-secondary text-background">
-                <div className="font-secondary text-2xl leading-tight">Need a gift idea?</div>
+                <div className="font-secondary text-2xl leading-tight">{translate('shop.giftIdeaTitle')}</div>
                 <p className="text-sm text-background/85 font-light leading-relaxed mt-2 mb-3.5">
-                    Tell us the occasion on Messenger and we will suggest something.
+                    {translate('shop.giftIdeaDesc')}
                 </p>
                 <Link
                     href="/contact-us"
                     className="block text-center font-medium py-2.5 text-sm bg-background text-secondary hover:bg-accent-light transition-colors"
                 >
-                    Message us →
+                    {translate('shop.messageUsLink')}
                 </Link>
             </div>
         </>
@@ -301,17 +302,17 @@ const ProductsContent = () => {
             {/* Hero */}
             <section className="bg-secondary-light">
                 <div className="max-w-310 mx-auto px-5 sm:px-7 pt-10 pb-9">
-                    <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Shop all' }]} />
+                    <Breadcrumb items={[{ label: translate('common.homeBreadcrumb'), href: '/' }, { label: translate('shop.shopAllBreadcrumb') }]} />
                     <h1 className="font-secondary text-4xl md:text-5xl leading-tight text-title mt-3 mb-2">
-                        The gift collection
+                        {translate('shop.heroTitle')}
                     </h1>
                     <p className="text-lg text-paragraph font-light leading-relaxed max-w-2xl">
-                        Hand-finished scented candles and heirloom-style jewellery, packed to be given. Every order leaves our studio gift-wrapped with a handwritten card at no extra cost.
+                        {translate('shop.heroSubtitle')}
                     </p>
                     <div className="flex gap-2.5 mt-5 flex-wrap">
-                        {['Gift wrap included', 'Free over ৳3000', 'Cash on delivery · bKash · Nagad'].map((t) => (
-                            <span key={t} className="bg-background text-accent rounded-full px-4 py-2 text-sm font-medium">
-                                {t}
+                        {[translate('shop.chipGiftWrap'), translate('shop.chipFreeOver'), translate('cart.paymentNote')].map((chipText) => (
+                            <span key={chipText} className="bg-background text-accent rounded-full px-4 py-2 text-sm font-medium">
+                                {chipText}
                             </span>
                         ))}
                     </div>
@@ -370,8 +371,8 @@ const ProductsContent = () => {
                     </button>
                     <div className="flex justify-between items-center gap-4 mb-5 flex-wrap">
                         <div className="text-base text-text">
-                            {textSearch ? `Search results for "${textSearch}" — ` : ''}
-                            {products.length}{totalPage > 1 && !loading ? '+' : ''} product{products.length === 1 ? '' : 's'}
+                            {textSearch ? `${translate('shop.searchResultsFor')} "${textSearch}" — ` : ''}
+                            {products.length}{totalPage > 1 && !loading ? '+' : ''} {translate('home.productsSuffix')}
                         </div>
                         <div className="flex gap-2 items-center flex-wrap">
                             <span className="text-sm text-text">{translate('shop.sort')}</span>
@@ -383,7 +384,7 @@ const ProductsContent = () => {
                                         onClick={() => updateFilters({ sort: s.value })}
                                         className={`rounded-full px-3.5 py-1.5 text-sm font-semibold border transition-colors ${on ? 'bg-secondary text-background border-secondary' : 'bg-transparent text-text border-primary-hover'}`}
                                     >
-                                        {s.label}
+                                        {translate(s.labelKey)}
                                     </button>
                                 );
                             })}
@@ -394,8 +395,8 @@ const ProductsContent = () => {
                         dataLength={products.length}
                         next={handleFetchMore}
                         hasMore={hasMore}
-                        loader={<div className="text-center py-4 text-text">Loading more products…</div>}
-                        endMessage={products.length > 0 ? <div className="text-center py-4 text-text">No more products</div> : null}
+                        loader={<div className="text-center py-4 text-text">{translate('shop.loadingMoreProducts')}</div>}
+                        endMessage={products.length > 0 ? <div className="text-center py-4 text-text">{translate('search.noMoreProducts')}</div> : null}
                     >
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
                             {loading && page === 1
@@ -414,7 +415,7 @@ const ProductsContent = () => {
                                     const finalPrice = getDisplayPrice(product);
                                     const hasDiscount = discount > 0;
                                     const sub = product.sizes && product.sizes.length > 0
-                                        ? (product.sizes.length > 1 ? `${product.sizes.length} sizes available` : product.sizes[0])
+                                        ? (product.sizes.length > 1 ? `${product.sizes.length} ${translate('shop.sizesAvailable')}` : product.sizes[0])
                                         : (product.pack || product.absorbency || product.category?.title || '');
                                     return (
                                         <div
@@ -437,12 +438,12 @@ const ProductsContent = () => {
                                                     <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 pointer-events-none">
                                                         {hasDiscount && (
                                                             <span className="bg-background text-[9.5px] tracking-[.16em] px-2.25 py-1.5 text-accent">
-                                                                {discount}% OFF
+                                                                {discount}% {translate('shop.percentOff')}
                                                             </span>
                                                         )}
                                                         {product.isFeatured && !hasDiscount && (
                                                             <span className="bg-background text-[9.5px] tracking-[.16em] px-2.25 py-1.5 text-accent">
-                                                                BESTSELLER
+                                                                {translate('product.bestseller').toUpperCase()}
                                                             </span>
                                                         )}
                                                     </div>
@@ -463,7 +464,7 @@ const ProductsContent = () => {
 
                                             <div className="text-xs text-accent mt-1.25 font-light px-4 min-h-4">
                                                 {product.stock === 0 ? (
-                                                    <span className="text-red-600 font-medium">Out of stock</span>
+                                                    <span className="text-red-600 font-medium">{translate('product.outOfStock')}</span>
                                                 ) : sub}
                                             </div>
 
@@ -480,14 +481,14 @@ const ProductsContent = () => {
                         <div className="text-center py-16 px-5 text-text">
                             <div className="text-4xl mb-3">◌</div>
                             <div className="font-secondary text-2xl text-text-hover mb-1.5">
-                                Nothing matches those filters
+                                {translate('shop.nothingMatchesFilters')}
                             </div>
-                            <div className="text-lg">Try clearing your filters, or ask our assistant.</div>
+                            <div className="text-lg">{translate('shop.tryClearing')}</div>
                             <button
                                 onClick={clearFilters}
                                 className="mt-5 rounded-full px-7 py-3 font-semibold text-background bg-secondary hover:bg-secondary-hover transition-colors"
                             >
-                                Clear filters
+                                {translate('shop.clearFilters')}
                             </button>
                         </div>
                     )}
@@ -497,7 +498,7 @@ const ProductsContent = () => {
             {faqs.length > 0 && (
                 <section className="max-w-310 mx-auto px-5 sm:px-7 pb-16">
                     <div className="border-t border-primary-hover pt-10">
-                        <h2 className="font-secondary text-2xl text-text-hover mb-5">Frequently asked questions</h2>
+                        <h2 className="font-secondary text-2xl text-text-hover mb-5">{translate('faq.eyebrow')}</h2>
                         <FaqAccordion faqs={faqs} />
                     </div>
                 </section>

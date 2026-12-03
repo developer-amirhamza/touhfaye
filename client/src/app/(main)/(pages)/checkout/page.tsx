@@ -296,7 +296,7 @@ const CheckoutPage = () => {
                   <div className="flex-1 min-w-0">
                     <div className="text-[13.5px] text-title truncate">{item.product.title}</div>
                     <div className="text-[11.5px] text-accent font-light mt-0.5">
-                      {item.variantLabel ? `${item.variantLabel} · ` : ''}Qty {item.quantity}
+                      {item.variantLabel ? `${item.variantLabel} · ` : ''}{t('common.qty')} {item.quantity}
                     </div>
                   </div>
                   <div className="text-[13.5px] whitespace-nowrap">{DisplayPriceInBdt(((item as any).displayPrice ?? item.product.price) * item.quantity)}</div>

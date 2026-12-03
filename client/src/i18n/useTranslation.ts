@@ -32,5 +32,18 @@ export const useTranslation = () => {
         [dispatch]
     );
 
-    return { t, language, setLanguage };
+    // Every language except English renders dates with Bangla month names.
+    const locale = language === "en" ? "en-GB" : "bn-BD";
+    const formatDate = useCallback(
+        (value: string | number | Date, opts: { time?: boolean; month?: "short" | "long" } = {}) =>
+            new Date(value).toLocaleString(locale, {
+                day: "numeric",
+                month: opts.month ?? "short",
+                year: "numeric",
+                ...(opts.time ? { hour: "numeric", minute: "2-digit" } : {}),
+            }),
+        [locale]
+    );
+
+    return { t, language, setLanguage, formatDate };
 };

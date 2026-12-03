@@ -44,7 +44,7 @@ const SignIn = () => {
                 withCredentials: true,
             });
             if (response.data.success) {
-                toast.success(response.data.message);
+                toast.success(t('auth.signInSuccess'));
                 localStorage.setItem("accessToken", response?.data?.data?.accessToken);
                 localStorage.setItem("refreshToken", response?.data?.data?.refreshToken);
                 try {

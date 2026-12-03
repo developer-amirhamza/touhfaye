@@ -6,6 +6,7 @@ import Axios from '@/utils/Axios';
 import { SummeryApi } from '@/app/common/SummeryApi';
 import Loader from '../../components/UI/Loader';
 import Breadcrumb from '../../components/UI/Breadcrumb';
+import { useTranslation } from '@/i18n/useTranslation';
 
 interface EventItem {
   id: string;
@@ -19,11 +20,6 @@ interface EventItem {
   views: number;
 }
 
-const formatDate = (date?: string) =>
-  date
-    ? new Date(date).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' })
-    : '';
-
 const EventsPage = () => {
   return (
     <Suspense fallback={<div className="flex justify-center py-20"><Loader /></div>}>
@@ -33,6 +29,8 @@ const EventsPage = () => {
 };
 
 const EventsPageContent = () => {
+  const { t, formatDate: fmt } = useTranslation();
+  const formatDate = (date?: string) => (date ? fmt(date, { month: 'long' }) : '');
   const router = useRouter();
   const searchParams = useSearchParams();
   const [events, setEvents] = useState<EventItem[]>([]);
@@ -74,7 +72,7 @@ const EventsPageContent = () => {
 
   const lead = events[0];
   const rest = events.slice(1);
-  const eventCount = events.length + (events.length === 1 ? ' event' : ' events');
+  const eventCount = `${events.length} ${t('events.eventsSuffix')}`;
 
   const CardImage = ({ event }: { event: EventItem }) => (
     <div className="relative bg-primary overflow-hidden" style={{ aspectRatio: '4/5' }}>
@@ -93,18 +91,17 @@ const EventsPageContent = () => {
       {/* Hero */}
       <section className="bg-secondary-light">
         <div className="max-w-310 mx-auto px-5 sm:px-7 pt-10 pb-9">
-          <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Events" }]} />
+          <Breadcrumb items={[{ label: t('common.homeBreadcrumb'), href: "/" }, { label: t('events.breadcrumbLabel') }]} />
           <h1 className="font-secondary text-4xl md:text-5xl leading-tight text-title mt-3 mb-2">
-            Gifting for your events
+            {t('events.heading')}
           </h1>
           <p className="text-lg text-paragraph font-light leading-relaxed max-w-2xl">
-            Weddings, corporate milestones, Eid hampers and birthdays — browse what we&apos;ve put
-            together before, with the design, feedback and photos from each one.
+            {t('events.subtitle')}
           </p>
           <div className="flex gap-2.5 mt-5 flex-wrap">
-            {["Sample before full run", "Logo on card or box", "20+ pieces · 7–10 day lead time"].map((t) => (
-              <span key={t} className="bg-background text-accent rounded-full px-4 py-2 text-sm font-medium">
-                {t}
+            {[t('events.badge1'), t('events.badge2'), t('events.badge3')].map((badge) => (
+              <span key={badge} className="bg-background text-accent rounded-full px-4 py-2 text-sm font-medium">
+                {badge}
               </span>
             ))}
           </div>
@@ -122,7 +119,7 @@ const EventsPageContent = () => {
                 : 'bg-transparent text-paragraph border-primary-hover hover:border-secondary'
             }`}
           >
-            All events
+            {t('events.allEvents')}
           </button>
           {categories.map((c) => (
             <button
@@ -146,12 +143,12 @@ const EventsPageContent = () => {
           <div className="flex justify-center py-20"><Loader /></div>
         ) : events.length === 0 ? (
           <div className="text-center py-20">
-            <p className="text-foreground mb-6">No events posted yet — check back soon.</p>
+            <p className="text-foreground mb-6">{t('events.noEvents')}</p>
             <Link
               href="/contact-us"
               className="inline-block text-center bg-accent-light text-secondary hover:bg-accent px-7 py-3.5 text-[11.5px] tracking-[.18em] transition-colors"
             >
-              PLAN AN EVENT WITH US
+              {t('events.planEventCta')}
             </Link>
           </div>
         ) : (
@@ -177,7 +174,7 @@ const EventsPageContent = () => {
                   </p>
                 )}
                 <span className="inline-block text-[10.5px] tracking-[.18em] text-title border-b border-title pb-0.75 mt-5.5">
-                  VIEW THE EVENT
+                  {t('events.viewTheEvent')}
                 </span>
               </div>
             </Link>
@@ -206,7 +203,7 @@ const EventsPageContent = () => {
                         </p>
                       )}
                       <div className="flex justify-between items-baseline gap-3 mt-auto pt-2.5">
-                        <span className="text-[10.5px] tracking-[.18em] text-title">VIEW →</span>
+                        <span className="text-[10.5px] tracking-[.18em] text-title">{t('events.view')}</span>
                         {event.location && <span className="text-[11.5px] text-[#AEA795] font-light">{event.location}</span>}
                       </div>
                     </div>
@@ -222,15 +219,15 @@ const EventsPageContent = () => {
                   onClick={() => setPage((p) => p - 1)}
                   className="border border-primary-hover px-5 py-2.5 text-[12px] tracking-[.1em] text-title hover:border-secondary transition-colors disabled:opacity-40 disabled:hover:border-primary-hover"
                 >
-                  ← PREV
+                  {t('blog.prev')}
                 </button>
-                <span className="text-[12.5px] text-foreground font-light">Page {page} of {totalPages}</span>
+                <span className="text-[12.5px] text-foreground font-light">{t('blog.pageLabel')} {page} {t('blog.ofLabel')} {totalPages}</span>
                 <button
                   disabled={page === totalPages}
                   onClick={() => setPage((p) => p + 1)}
                   className="border border-primary-hover px-5 py-2.5 text-[12px] tracking-[.1em] text-title hover:border-secondary transition-colors disabled:opacity-40 disabled:hover:border-primary-hover"
                 >
-                  NEXT →
+                  {t('blog.next')}
                 </button>
               </div>
             )}
@@ -243,17 +240,17 @@ const EventsPageContent = () => {
         <div className="bg-secondary text-secondary-light p-9 md:p-12 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div>
             <h2 className="font-secondary text-2xl md:text-3xl text-background mb-2">
-              Planning gifting for an event?
+              {t('events.planningGifting')}
             </h2>
             <p className="text-secondary-light/80 font-light max-w-md">
-              Tell us the occasion, the headcount and the date — we&apos;ll send a sample before the full run.
+              {t('events.planningGiftingDesc')}
             </p>
           </div>
           <Link
             href="/contact-us"
             className="inline-block text-center bg-accent-light text-secondary hover:bg-accent px-7 py-3.5 text-[11.5px] tracking-[.18em] transition-colors shrink-0"
           >
-            MESSAGE US
+            {t('events.messageUs')}
           </Link>
         </div>
       </section>

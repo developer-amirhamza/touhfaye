@@ -1,8 +1,10 @@
 "use client";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { useTranslation } from "@/i18n/useTranslation";
 
 export default function OrderSuccessPage() {
+  const { t } = useTranslation();
   const searchParams = useSearchParams();
   const orderId = searchParams.get("orderId");
   void orderId;
@@ -14,16 +16,16 @@ export default function OrderSuccessPage() {
           <path d="M20 6 9 17l-5-5" />
         </svg>
       </div>
-      <h1 className="font-secondary text-3xl text-title">Your order has been placed</h1>
+      <h1 className="font-secondary text-3xl text-title">{t('orders.placedTitle')}</h1>
       <p className="text-foreground font-light max-w-md">
-        Thank you — a confirmation with your order details has been sent to your email. We&apos;ll dispatch it gift-wrapped, usually within 24 hours.
+        {t('orders.placedThankYou')}
       </p>
       <div className="flex items-center justify-center gap-4 mt-2">
         <Link href="/order/my-orders/" className="bg-secondary hover:bg-secondary-hover text-background px-7 py-3.5 text-[11px] tracking-[.18em] transition-colors">
-          VIEW ORDERS
+          {t('orders.viewOrdersBtn')}
         </Link>
         <Link href="/products/" className="border border-secondary text-secondary hover:bg-secondary/10 px-7 py-3.5 text-[11px] tracking-[.18em] transition-colors">
-          CONTINUE SHOPPING
+          {t('orders.continueShoppingBtn')}
         </Link>
       </div>
     </div>

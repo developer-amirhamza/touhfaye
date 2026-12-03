@@ -10,11 +10,13 @@ import FavoriteButton from './UI/FavoriteButton';
 import StarRating from '@/utils/StartRating';
 import { RootState } from '@/redux/store';
 import {useSelector} from "react-redux"
+import { useTranslation } from '@/i18n/useTranslation';
 
 
 interface Type { data: any }
 
 const ProductCard: React.FC<Type> = ({ data }) => {
+    const { t } = useTranslation();
     const router = useRouter();
     const url = `/product/${validURLConvert(data.title)}_${data.id}`;
 
@@ -42,12 +44,12 @@ const ProductCard: React.FC<Type> = ({ data }) => {
                 <div className="absolute top-3 left-3 flex flex-col gap-1.5">
                     {isSale && (
                         <span className="px-2.5 py-0.75 rounded-full bg-white/90 text-gray-800 text-[11px] font-semibold leading-none shadow-sm">
-                            Sale
+                            {t('product.sale')}
                         </span>
                     )}
                     {isBestseller && (
                         <span className="px-2.5 py-0.75 rounded-full bg-white/90 text-gray-800 text-[11px] font-semibold leading-none shadow-sm">
-                            Bestseller
+                            {t('product.bestseller')}
                         </span>
                     )}
                 </div>

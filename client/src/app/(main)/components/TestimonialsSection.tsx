@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import Axios from "@/utils/Axios";
 import { SummeryApi } from "@/app/common/SummeryApi";
+import { useTranslation } from "@/i18n/useTranslation";
 
 interface Testimonial {
     id: string;
@@ -41,6 +42,7 @@ const TestimonialCard = ({ t }: { t: Testimonial }) => (
 );
 
 const TestimonialsSection = () => {
+    const { t } = useTranslation();
     const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
     const [loading, setLoading] = useState(true);
     const [active, setActive] = useState(0);
@@ -79,7 +81,7 @@ const TestimonialsSection = () => {
                     <span className="h-px w-14" style={{ background: "#6B7A64" }} />
                     <span className="w-1.75 h-1.75 bg-accent-light rotate-45 flex-none" />
                     <h2 className="text-[32px] font-secondary font-normal text-center" style={{ color: "#F3E9D2" }}>
-                        What our customers say
+                        {t('home.testimonialsHeading')}
                     </h2>
                     <span className="w-1.75 h-1.75 bg-accent-light rotate-45 flex-none" />
                     <span className="h-px w-14" style={{ background: "#6B7A64" }} />
@@ -88,7 +90,7 @@ const TestimonialsSection = () => {
                 <div className="grid grid-cols-[36px_minmax(0,1fr)_36px] gap-5.5 items-center mt-9">
                     <button
                         onClick={prev}
-                        aria-label="Previous testimonials"
+                        aria-label={t('home.testimonialsPrev')}
                         className="w-9 h-9 rounded-full flex items-center justify-center text-[15px] transition-colors hover:!border-accent-light"
                         style={{ border: "1px solid #4E6151", color: "#D8BE7E" }}
                     >
@@ -105,7 +107,7 @@ const TestimonialsSection = () => {
 
                     <button
                         onClick={next}
-                        aria-label="Next testimonials"
+                        aria-label={t('home.testimonialsNext')}
                         className="w-9 h-9 rounded-full flex items-center justify-center text-[15px] transition-colors hover:!border-accent-light"
                         style={{ border: "1px solid #4E6151", color: "#D8BE7E" }}
                     >

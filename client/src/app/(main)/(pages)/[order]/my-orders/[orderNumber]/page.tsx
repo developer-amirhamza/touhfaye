@@ -13,7 +13,6 @@ import {
     orderStatusStepIndex,
     statusReachedAt,
 } from "@/app/common/orderStatus";
-import { format } from "date-fns";
 import Loader from "@/app/(main)/components/UI/Loader";
 import { useTranslation } from "@/i18n/useTranslation";
 import { TranslationKey } from "@/i18n/translations";
@@ -28,7 +27,7 @@ const STEP_LABEL_KEYS: Record<string, TranslationKey> = {
 };
 
 const OrderTrackingPage = () => {
-    const { t } = useTranslation();
+    const { t, formatDate } = useTranslation();
     const params = useParams();
     const orderNumber = (Array.isArray(params.orderNumber) ? params.orderNumber[0] : params.orderNumber) as string;
     const dispatch = useDispatch<AppDispatch>();
@@ -88,7 +87,7 @@ const OrderTrackingPage = () => {
                     {isCancelled ? t('orders.orderCancelledTitle') : translatedOrderStatusLabel(order.orderStatus, t)}
                 </h1>
                 <p className="text-sm text-foreground font-light mt-2">
-                    {t('orders.placedPrefix')} {format(new Date(order.createdAt), "dd MMM yyyy, h:mm a")}
+                    {t('orders.placedPrefix')} {formatDate(order.createdAt, { time: true })}
                 </p>
 
                 {/* Timeline — a cancelled order shows only the steps it actually
@@ -117,7 +116,7 @@ const OrderTrackingPage = () => {
                                     </p>
                                     {at && (
                                         <p className="text-[12.5px] text-accent font-light mt-0.5">
-                                            {format(new Date(at), "dd MMM yyyy, h:mm a")}
+                                            {formatDate(at, { time: true })}
                                         </p>
                                     )}
                                 </div>
@@ -135,7 +134,7 @@ const OrderTrackingPage = () => {
                                 <p className="text-[15px] text-red-600 font-medium">{t('orders.orderCancelledTitle')}</p>
                                 {statusReachedAt(order.statusHistory, CANCELLED_STATUS, order.createdAt) && (
                                     <p className="text-[12.5px] text-accent font-light mt-0.5">
-                                        {format(new Date(statusReachedAt(order.statusHistory, CANCELLED_STATUS, order.createdAt) as string), "dd MMM yyyy, h:mm a")}
+                                        {formatDate(statusReachedAt(order.statusHistory, CANCELLED_STATUS, order.createdAt) as string, { time: true })}
                                     </p>
                                 )}
                             </div>

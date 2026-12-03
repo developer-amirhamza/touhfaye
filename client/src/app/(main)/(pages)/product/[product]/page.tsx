@@ -19,30 +19,16 @@ import FaqAccordion, { FaqItem } from '@/app/(main)/components/UI/FaqAccordion';
 import { addToCart } from '@/redux/slices/cartSlice';
 import { useTranslation } from '@/i18n/useTranslation';
 
-// Standing gifting-policy accordion, shown on every product — not fetched,
-// since it's the same store-wide info the mockup's "Shipping" / "Returns" /
-// "Gift wrap" accordion rows describe.
-const INFO_ACCORDION: FaqItem[] = [
-    {
-        id: 'shipping',
-        question: 'Shipping & delivery',
-        answer: 'Dhaka: 1–2 business days, ৳70. Outside Dhaka: 2–4 business days, ৳130. Free delivery on orders over ৳3000.',
-    },
-    {
-        id: 'returns',
-        question: 'Returns & exchanges',
-        answer: 'Unused items can be returned within 7 days of delivery. Send us a photo of the parcel on Messenger and we will arrange a pickup.',
-    },
-    {
-        id: 'giftwrap',
-        question: 'Gift wrap & card',
-        answer: 'Every order is gift-wrapped at no extra cost and leaves our studio with a handwritten card, ready to hand over as it arrives.',
-    },
-];
 
 const ProductDetailsPage = () => {
-    const { t } = useTranslation();
+    const { t, formatDate } = useTranslation();
     const params = useParams();
+    // Standing gifting-policy accordion, shown on every product (not fetched).
+    const infoAccordion: FaqItem[] = [
+        { id: 'shipping', question: t('product.info.shippingQ'), answer: t('product.info.shippingA') },
+        { id: 'returns', question: t('product.info.returnsQ'), answer: t('product.info.returnsA') },
+        { id: 'giftwrap', question: t('product.info.giftwrapQ'), answer: t('product.info.giftwrapA') },
+    ];
     const productSlug = params.product;
     const productId = (Array.isArray(productSlug) ? productSlug[0] : productSlug)?.split("_")?.slice(-1)[0];
 
@@ -138,9 +124,9 @@ const ProductDetailsPage = () => {
             const swatchName = swatchIndex !== null ? data.swatches?.[swatchIndex]?.name : undefined;
             const resultAction = await dispatch(addToCart({ productId: data.id, quantity: qty, variantLabel: selectedVariantLabel || undefined, swatchLabel: swatchName || undefined }));
             if (addToCart.fulfilled.match(resultAction)) {
-                toast.success("Added to bag");
+                toast.success(t('cart.addedToBag'));
             } else {
-                toast.error((resultAction.payload as string) || "Failed to add");
+                toast.error((resultAction.payload as string) || t('cart.addFailed'));
             }
         } finally {
             setAddingToBag(false);
@@ -149,15 +135,15 @@ const ProductDetailsPage = () => {
 
     const handleAddReview = async () => {
         if (!user) {
-            toast.error("Please login to write a review");
+            toast.error(t('product.loginToReview'));
             return;
         }
         if (rating === 0) {
-            toast.error("Please select a rating");
+            toast.error(t('product.selectRating'));
             return;
         }
         if (!reviewComment.trim()) {
-            toast.error("Please write a comment");
+            toast.error(t('product.writeComment'));
             return;
         }
         await dispatch(addReview({ productId: productId!, rating, comment: reviewComment }));
@@ -179,11 +165,11 @@ const ProductDetailsPage = () => {
 
     const handleUpdateReview = async (reviewId: string) => {
         if (editRating === 0) {
-            toast.error("Please select a rating");
+            toast.error(t('product.selectRating'));
             return;
         }
         if (!editComment.trim()) {
-            toast.error("Please write a comment");
+            toast.error(t('product.writeComment'));
             return;
         }
         await dispatch(updateReview({ reviewId, rating: editRating, comment: editComment }));
@@ -191,13 +177,13 @@ const ProductDetailsPage = () => {
     };
 
     const handleDeleteReview = async (reviewId: string) => {
-        if (window.confirm("Are you sure you want to delete this review?")) {
+        if (window.confirm(t('product.confirmDeleteReview'))) {
             await dispatch(deleteReview(reviewId));
         }
     };
 
     if (loading) {
-        return <div className="container mx-auto p-4">Loading...</div>;
+        return <div className="container mx-auto p-4">{t('common.loadingEllipsis')}</div>;
     }
 
     // The selected variant's own price if the product has one matching the
@@ -221,10 +207,10 @@ const ProductDetailsPage = () => {
     // Specifications are built only from fields that actually have data —
     // nothing here is invented copy, unlike the design mock's fixed rows.
     const specs: { k: string; v: string }[] = [];
-    if (data.absorbency) specs.push({ k: "Absorbency", v: data.absorbency });
-    if (data.sizes?.length > 0) specs.push({ k: "Sizes", v: data.sizes.join(", ") });
-    if (data.pack) specs.push({ k: "Pack", v: data.pack });
-    if (data.colors?.length > 0) specs.push({ k: "Colour", v: data.colors.join(", ") });
+    if (data.absorbency) specs.push({ k: t('product.specAbsorbency'), v: data.absorbency });
+    if (data.sizes?.length > 0) specs.push({ k: t('product.specSizes'), v: data.sizes.join(", ") });
+    if (data.pack) specs.push({ k: t('product.specPack'), v: data.pack });
+    if (data.colors?.length > 0) specs.push({ k: t('product.specColour'), v: data.colors.join(", ") });
     specs.push({ k: t('product.availability'), v: data.stock > 0 ? t('product.inStock') : t('product.outOfStock') });
 
     // Star distribution for the reviews section, computed from the real
@@ -236,12 +222,12 @@ const ProductDetailsPage = () => {
     });
 
     const familyLabel: string = data.subcategory?.title || data.category?.title || '';
-    const categoryLabel: string = data.category?.title || 'Shop';
+    const categoryLabel: string = data.category?.title || t('footer.shopHeading');
 
     return (
         <main className="bg-background min-h-screen">
             <div className="max-w-[1240px] mx-auto px-7 pt-7 text-[10.5px] tracking-[.26em] text-accent">
-                <Link href="/products" className="cursor-pointer">SHOP</Link>
+                <Link href="/products" className="cursor-pointer">{t('header.shop')}</Link>
                 {categoryLabel && <> / {categoryLabel.toUpperCase()}</>} / {(data.title || '').toUpperCase()}
             </div>
 
@@ -255,7 +241,7 @@ const ProductDetailsPage = () => {
                                 <button
                                     key={idx}
                                     onClick={() => { setMediaIndex(idx); setSwatchIndex(null); }}
-                                    aria-label={item.type === 'video' ? `Play video ${idx + 1}` : `Show image ${idx + 1}`}
+                                    aria-label={item.type === 'video' ? `${t('product.playVideo')} ${idx + 1}` : `${t('product.showImage')} ${idx + 1}`}
                                     className={`relative aspect-square bg-primary bg-cover bg-center overflow-hidden outline-offset-2 ${!selectedSwatch && idx === mediaIndex ? 'outline outline-2 outline-secondary' : ''}`}
                                     style={item.type === 'image' ? { backgroundImage: `url(${item.src})` } : undefined}
                                 >
@@ -280,7 +266,7 @@ const ProductDetailsPage = () => {
                         )}
                         {data.discount > 0 && (
                             <span className="absolute top-3.5 left-3.5 bg-secondary text-background text-sm font-semibold px-3.5 py-1.5">
-                                Save {data.discount}%
+                                {t('product.saveDiscount')} {data.discount}%
                             </span>
                         )}
                     </div>
@@ -309,7 +295,7 @@ const ProductDetailsPage = () => {
                         className="flex items-center gap-2.5 mt-3.5 cursor-pointer w-fit"
                     >
                         <StarRating rating={averageRating} readOnly size={16} />
-                        <span className="text-paragraph text-[13px] font-light">{averageRating.toFixed(1)} · {totalReviews} reviews</span>
+                        <span className="text-paragraph text-[13px] font-light">{averageRating.toFixed(1)} · {totalReviews} {t('product.reviewsSuffix')}</span>
                     </div>
 
                     <div className="flex items-baseline gap-3.5 mt-3.5 flex-wrap">
@@ -349,7 +335,7 @@ const ProductDetailsPage = () => {
                     {data.swatches?.length > 0 && (
                         <div className="mt-6">
                             <div className="text-[11px] tracking-[.2em] text-title">
-                                {(data.swatchLabel || 'OPTION').toUpperCase()}
+                                {(data.swatchLabel || t('product.optionLabel')).toUpperCase()}
                                 {selectedSwatch && <span className="text-accent font-light normal-case tracking-normal"> — {selectedSwatch.name}</span>}
                             </div>
                             <div className="flex gap-2.5 mt-3 flex-wrap">
@@ -408,7 +394,7 @@ const ProductDetailsPage = () => {
                                         type="button"
                                         onClick={() => setQty((q) => Math.max(1, q - 1))}
                                         className="w-10.5 h-12.5 flex items-center justify-center text-paragraph text-base"
-                                        aria-label="Decrease quantity"
+                                        aria-label={t('product.decreaseQty')}
                                     >
                                         −
                                     </button>
@@ -417,7 +403,7 @@ const ProductDetailsPage = () => {
                                         type="button"
                                         onClick={() => setQty((q) => q + 1)}
                                         className="w-10.5 h-12.5 flex items-center justify-center text-paragraph text-base"
-                                        aria-label="Increase quantity"
+                                        aria-label={t('product.increaseQty')}
                                     >
                                         +
                                     </button>
@@ -435,11 +421,11 @@ const ProductDetailsPage = () => {
                     </div>
                     <div className="flex items-center gap-2.5 text-[12.5px] text-accent font-light mt-3.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
-                        Gift wrap and handwritten card included · Dispatch in 24 hours
+                        {t('product.giftWrapDispatchNote')}
                     </div>
 
                     <div className="mt-7.5 border-t border-primary-hover pt-5">
-                        <FaqAccordion faqs={INFO_ACCORDION} />
+                        <FaqAccordion faqs={infoAccordion} />
                     </div>
                 </div>
             </section>
@@ -448,10 +434,10 @@ const ProductDetailsPage = () => {
             <section className="bg-secondary text-[#E9DFC6] py-11 px-7">
                 <div className="max-w-[1240px] mx-auto grid grid-cols-2 md:grid-cols-4 gap-7">
                     {[
-                        { title: 'Hand-poured', note: 'SMALL BATCHES' },
-                        { title: 'Gift-ready', note: 'WRAP + CARD FREE' },
-                        { title: 'Cash on delivery', note: 'NATIONWIDE' },
-                        { title: '7-day returns', note: 'UNUSED ITEMS' },
+                        { title: t('home.trust.item1Title'), note: t('product.trust.smallBatches') },
+                        { title: t('product.trust.giftReady'), note: t('product.trust.wrapCardFree') },
+                        { title: t('home.trust.item3Title'), note: t('product.trust.nationwide') },
+                        { title: t('product.trust.returns7'), note: t('product.trust.unusedItems') },
                     ].map((item) => (
                         <div key={item.title}>
                             <div className="font-secondary text-[26px] text-accent-light">{item.title}</div>
@@ -467,12 +453,12 @@ const ProductDetailsPage = () => {
                         <div>
                             <div className="font-secondary text-5xl leading-none text-title">{averageRating.toFixed(1)}</div>
                             <div className="mt-2"><StarRating rating={averageRating} readOnly size={18} /></div>
-                            <div className="text-sm text-paragraph mt-1.5">{totalReviews} verified reviews</div>
+                            <div className="text-sm text-paragraph mt-1.5">{totalReviews} {t('product.verifiedReviews')}</div>
                         </div>
                         <div className="flex-1 min-w-60 flex flex-col gap-1.5">
                             {ratingBars.map((b) => (
                                 <div key={b.star} className="flex items-center gap-3 text-sm text-paragraph">
-                                    <span className="w-12 whitespace-nowrap">{b.star} star</span>
+                                    <span className="w-12 whitespace-nowrap">{b.star} {t('product.starLabel')}</span>
                                     <span className="flex-1 h-2 rounded-full bg-primary-hover overflow-hidden">
                                         <span className="block h-full rounded-full bg-secondary" style={{ width: `${b.pct}%` }} />
                                     </span>
@@ -485,7 +471,7 @@ const ProductDetailsPage = () => {
                     <div>
                         {user ? (
                             <div className="bg-white border border-primary-hover rounded-2xl p-6 mb-6">
-                                <h3 className="font-semibold text-text-hover mb-3">{editingReviewId ? "Edit your review" : "Write a review"}</h3>
+                                <h3 className="font-semibold text-text-hover mb-3">{editingReviewId ? t('product.editYourReview') : t('product.writeAReview')}</h3>
                                 <div className="mb-3">
                                     <StarRating
                                         rating={editingReviewId ? editRating : rating}
@@ -495,28 +481,28 @@ const ProductDetailsPage = () => {
                                 <textarea
                                     rows={3}
                                     className="w-full border border-primary-hover rounded-lg p-3 mb-3 outline-none focus:border-secondary"
-                                    placeholder="Share your experience with this product..."
+                                    placeholder={t('product.reviewPlaceholder')}
                                     value={editingReviewId ? editComment : reviewComment}
                                     onChange={(e) => editingReviewId ? setEditComment(e.target.value) : setReviewComment(e.target.value)}
                                 />
                                 <div className="flex gap-2">
                                     {editingReviewId ? (
                                         <>
-                                            <button onClick={() => handleUpdateReview(editingReviewId)} className="bg-secondary hover:bg-secondary-hover text-background px-4 py-2 rounded-full text-sm font-semibold transition-colors">Update</button>
-                                            <button onClick={cancelEdit} className="bg-primary-hover px-4 py-2 rounded-full text-sm font-semibold">Cancel</button>
+                                            <button onClick={() => handleUpdateReview(editingReviewId)} className="bg-secondary hover:bg-secondary-hover text-background px-4 py-2 rounded-full text-sm font-semibold transition-colors">{t('product.update')}</button>
+                                            <button onClick={cancelEdit} className="bg-primary-hover px-4 py-2 rounded-full text-sm font-semibold">{t('product.cancel')}</button>
                                         </>
                                     ) : (
-                                        <button onClick={handleAddReview} className="bg-secondary hover:bg-secondary-hover text-background px-5 py-2 rounded-full text-sm font-semibold transition-colors">Submit review</button>
+                                        <button onClick={handleAddReview} className="bg-secondary hover:bg-secondary-hover text-background px-5 py-2 rounded-full text-sm font-semibold transition-colors">{t('product.submitReview')}</button>
                                     )}
                                 </div>
                             </div>
                         ) : (
-                            <p className="text-sm text-text mb-6">Please <a href="/signin" className="text-secondary font-semibold hover:underline">login</a> to write a review.</p>
+                            <p className="text-sm text-text mb-6">{t('product.pleaseLoginPrefix')} <a href="/signin" className="text-secondary font-semibold hover:underline">{t('product.loginLink')}</a> {t('product.loginSuffix')}</p>
                         )}
 
-                        {reviewStatus === 'loading' && <p className="text-text">Loading reviews...</p>}
+                        {reviewStatus === 'loading' && <p className="text-text">{t('product.loadingReviews')}</p>}
                         {reviews.length === 0 && reviewStatus !== 'loading' && (
-                            <p className="text-text">No reviews yet. Be the first to review!</p>
+                            <p className="text-text">{t('product.noReviews')}</p>
                         )}
 
                         <div className="flex flex-col gap-4">
@@ -525,12 +511,12 @@ const ProductDetailsPage = () => {
                                     <div className="flex justify-between items-start gap-4 flex-wrap">
                                         <div>
                                             <StarRating rating={review.rating} readOnly size={16} />
-                                            <p className="text-sm text-text mt-1">{new Date(review.createdAt).toLocaleDateString()}</p>
+                                            <p className="text-sm text-text mt-1">{formatDate(review.createdAt)}</p>
                                         </div>
                                         {user && (String(user.id) === review.userId || user.role === 'ADMIN') && !editingReviewId && (
                                             <div className="flex gap-3 text-sm">
-                                                <button onClick={() => startEdit(review)} className="text-secondary font-semibold hover:underline">Edit</button>
-                                                <button onClick={() => handleDeleteReview(review.id)} className="text-red-600 font-semibold hover:underline">Delete</button>
+                                                <button onClick={() => startEdit(review)} className="text-secondary font-semibold hover:underline">{t('product.edit')}</button>
+                                                <button onClick={() => handleDeleteReview(review.id)} className="text-red-600 font-semibold hover:underline">{t('product.delete')}</button>
                                             </div>
                                         )}
                                     </div>
@@ -546,7 +532,7 @@ const ProductDetailsPage = () => {
 
                 {faqs.length > 0 && (
                     <div className="border-t border-primary-hover mt-12 pt-8 max-w-3xl">
-                        <h2 className="font-secondary text-2xl text-text-hover mb-5">Frequently asked questions</h2>
+                        <h2 className="font-secondary text-2xl text-text-hover mb-5">{t('faq.eyebrow')}</h2>
                         <FaqAccordion faqs={faqs} />
                     </div>
                 )}
@@ -554,9 +540,9 @@ const ProductDetailsPage = () => {
                 {related.length > 0 && (
                     <div className="border-t border-primary-hover mt-14 pt-10 pb-8">
                         <div className="flex justify-between items-baseline gap-5 flex-wrap mb-6">
-                            <h2 className="font-secondary text-2xl text-title">Gifts that go together</h2>
+                            <h2 className="font-secondary text-2xl text-title">{t('product.relatedHeading')}</h2>
                             <Link href="/products" className="text-[11px] tracking-[.16em] border-b border-secondary text-secondary pb-1">
-                                VIEW ALL
+                                {t('product.viewAll')}
                             </Link>
                         </div>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">

@@ -1,8 +1,11 @@
+"use client";
 import React from 'react'
+import { useTranslation } from '@/i18n/useTranslation'
 
 const Cancel = () => {
+  const { t } = useTranslation()
   return (
-    <div>Cancel</div>
+    <div>{t('profile.cancel')}</div>
   )
 }
 

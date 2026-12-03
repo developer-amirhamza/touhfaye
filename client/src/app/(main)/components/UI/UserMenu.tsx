@@ -12,6 +12,7 @@ import { FaExternalLinkAlt, FaStore } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import Divider from "./Divider";
 import { VscSignOut } from "react-icons/vsc";
+import { useTranslation } from "@/i18n/useTranslation";
 
 interface Type {
     close: any
@@ -20,6 +21,7 @@ interface Type {
 
 
 const UserMenu: React.FC<Type> = ({ close }) => {
+    const { t } = useTranslation();
     const dispatch = useDispatch();
     const user = useSelector((state: RootState) => state.userSlice?.user);
     const router = useRouter();
@@ -34,7 +36,7 @@ const UserMenu: React.FC<Type> = ({ close }) => {
             const response = await Axios({
                 ...SummeryApi.signout,
             });
-            toast.success(response?.data?.message);
+            toast.success(t('userMenu.signedOut'));
         } catch (error) {
             AxiosToastError(error);
         } finally {
@@ -57,7 +59,7 @@ const UserMenu: React.FC<Type> = ({ close }) => {
     return (
         <div>
             <div className="flex  flex-col pt-3 gap-1.5 z-50  ">
-                <h2 className="font-semibold px-2 text-text ">My Account</h2>
+                <h2 className="font-semibold px-2 text-text ">{t('userMenu.myAccount')}</h2>
                 <Link
                     onClick={handleCloseMenu}
                     href={"/my-profile/"}
@@ -77,7 +79,7 @@ const UserMenu: React.FC<Type> = ({ close }) => {
                             className="text-text-hover hover:text-text px-2 font-semibold cursor-pointer hover:bg-primary flex items-center gap-2"
                         >
                             <FaStore size={16} />
-                            {role === ROLES.TRADE ? "Trade Portal" : "NDIS Portal"}
+                            {role === ROLES.TRADE ? t('userMenu.tradePortal') : t('userMenu.ndisPortal')}
                         </Link>
                     )}
                     
@@ -87,12 +89,12 @@ const UserMenu: React.FC<Type> = ({ close }) => {
                         href={"/order/my-orders"}
                         className="text-text-hover hover:text-text px-2 font-medium cursor-pointer hover:bg-primary"
                     >
-                        My Orders
+                        {t('orders.myOrders')}
                     </Link>
                 </div>
                 <button onClick={handleSignout}
                     className="text-md font-medium hover:bg-primary cursor-pointer px-3 py-2 rounded hover:text-text  flex items-center gap-2 t text-text-hover">
-                    <VscSignOut size={24} /> <span className="text-xl font-bold  ">Signout</span>
+                    <VscSignOut size={24} /> <span className="text-xl font-bold  ">{t('userMenu.signout')}</span>
                 </button>
             </div>
         </div>

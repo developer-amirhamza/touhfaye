@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Axios from '@/utils/Axios';
 import { SummeryApi } from '@/app/common/SummeryApi';
+import { useTranslation } from '@/i18n/useTranslation';
 
 interface Blog {
     id: string;
@@ -14,6 +15,7 @@ interface Blog {
 }
 
 const JournalPreview = () => {
+    const { t } = useTranslation();
     const [posts, setPosts] = useState<Blog[]>([]);
 
     useEffect(() => {
@@ -30,11 +32,11 @@ const JournalPreview = () => {
         <section className="container mx-auto px-6 py-16">
             <div className="flex justify-between items-baseline gap-5 flex-wrap mb-7">
                 <div>
-                    <h2 className="font-secondary text-3xl text-title">Product stories</h2>
-                    <div className="text-[12.5px] text-accent font-light mt-1.5">Candle care, gifting notes and what happens in the studio</div>
+                    <h2 className="font-secondary text-3xl text-title">{t('home.journal.heading')}</h2>
+                    <div className="text-[12.5px] text-accent font-light mt-1.5">{t('home.journal.subtitle')}</div>
                 </div>
                 <Link href="/blog" className="text-[11px] tracking-[.16em] border-b border-secondary text-secondary pb-1">
-                    ALL STORIES
+                    {t('home.journal.allStories')}
                 </Link>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -55,7 +57,7 @@ const JournalPreview = () => {
                             )}
                             <div className="font-secondary text-lg leading-snug text-title">{b.title}</div>
                             {b.excerpt && <p className="text-[13px] leading-relaxed text-foreground font-light line-clamp-2">{b.excerpt}</p>}
-                            <span className="text-[10.5px] tracking-[.18em] text-secondary mt-auto pt-2">READ →</span>
+                            <span className="text-[10.5px] tracking-[.18em] text-secondary mt-auto pt-2">{t('home.journal.read')}</span>
                         </div>
                     </Link>
                 ))}

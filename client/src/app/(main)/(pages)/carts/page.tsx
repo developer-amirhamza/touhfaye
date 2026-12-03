@@ -28,7 +28,7 @@ export default function CartPage() {
   };
 
   if (status === "loading") return <div className="text-center py-20 bg-background text-foreground font-light">{t('cart.loadingBag')}</div>;
-  if (error) return <div className="text-red-600 text-center py-20 bg-background">{error}</div>;
+  if (error) return <div className="text-red-600 text-center py-20 bg-background">{t('cart.loadFailed')}</div>;
   if (!cart || cart.items.length === 0) {
     return (
       <div className="text-center py-24 bg-background">
@@ -81,7 +81,7 @@ export default function CartPage() {
                   </div>
                   <div className="flex items-center gap-4">
                     <div className="text-right text-[15px]">{DisplayPriceInBdt(unitPrice(item) * item.quantity)}</div>
-                    <button onClick={() => handleRemove(item.id)} aria-label="Remove" className="text-accent hover:text-secondary text-lg sm:justify-self-end">×</button>
+                    <button onClick={() => handleRemove(item.id)} aria-label={t('common.remove')} className="text-accent hover:text-secondary text-lg sm:justify-self-end">×</button>
                   </div>
                 </div>
               </div>

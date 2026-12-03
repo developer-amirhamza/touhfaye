@@ -13,6 +13,8 @@ import { DisplayPriceInBdt } from '@/utils/DisplayPriceInBdt';
 import Link from 'next/link';
 import Image from 'next/image';
 import Loader from '@/app/(main)/components/UI/Loader';
+import { useTranslation } from '@/i18n/useTranslation';
+import { translatedOrderStatusLabel } from '@/app/common/orderStatus';
 
 interface UserProfile {
   id: any;
@@ -26,6 +28,7 @@ interface UserProfile {
 const fieldCls = "w-full border border-primary-hover bg-white px-3.5 py-2.5 text-sm font-light outline-none focus:border-secondary";
 
 const ProfilePage = () => {
+  const { t, formatDate } = useTranslation();
   const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();
   const { user, status: authStatus } = useSelector((state: RootState) => state.userSlice);
@@ -101,7 +104,7 @@ const ProfilePage = () => {
         },
       });
       if (response.data?.success) {
-        toast.success('Profile updated successfully');
+        toast.success(t('profile.updateSuccess'));
         setProfile({
           ...profile,
           firstName: editForm.firstName,
@@ -111,7 +114,7 @@ const ProfilePage = () => {
         });
         setIsEditing(false);
       } else {
-        toast.error(response.data?.message || 'Update failed');
+        toast.error(response.data?.message || t('profile.updateFailed'));
       }
     } catch (error) {
       AxiosToastError(error);
@@ -122,15 +125,15 @@ const ProfilePage = () => {
 
   const handlePasswordChange = async () => {
     if (!passwordData.currentPassword) {
-      toast.error('Please enter your current password');
+      toast.error(t('profile.enterCurrentPassword'));
       return;
     }
     if (passwordData.newPassword !== passwordData.confirmPassword) {
-      toast.error('New passwords do not match');
+      toast.error(t('profile.passwordsDontMatch'));
       return;
     }
     if (passwordData.newPassword.length < 6) {
-      toast.error('Password must be at least 6 characters');
+      toast.error(t('profile.passwordTooShort'));
       return;
     }
     try {
@@ -143,11 +146,11 @@ const ProfilePage = () => {
         },
       });
       if (response.data?.success) {
-        toast.success('Password changed successfully');
+        toast.success(t('profile.passwordChangeSuccess'));
         setShowPasswordModal(false);
         setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
       } else {
-        toast.error(response.data?.message || 'Password change failed');
+        toast.error(response.data?.message || t('profile.passwordChangeFailed'));
       }
     } catch (error) {
       AxiosToastError(error);
@@ -167,7 +170,7 @@ const ProfilePage = () => {
   return (
     <div className="bg-background min-h-screen py-10">
       <div className="container mx-auto px-6">
-        <h1 className="font-secondary text-4xl text-title mb-8">Your account</h1>
+        <h1 className="font-secondary text-4xl text-title mb-8">{t('profile.yourAccount')}</h1>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Profile Sidebar */}
@@ -194,20 +197,20 @@ const ProfilePage = () => {
                 onClick={() => setIsEditing(true)}
                 className="bg-secondary hover:bg-secondary-hover text-background px-4 py-2.5 text-[11px] tracking-[.16em] transition-colors"
               >
-                EDIT PROFILE
+                {t('profile.editProfile')}
               </button>
               <button
                 onClick={() => setShowPasswordModal(true)}
                 className="border border-primary-hover text-title hover:border-secondary px-4 py-2.5 text-[11px] tracking-[.16em] transition-colors"
               >
-                CHANGE PASSWORD
+                {t('profile.changePassword')}
               </button>
             </div>
           </div>
 
           {/* Orders Section */}
           <div className="md:col-span-2 bg-white border border-primary-hover p-7">
-            <h2 className="font-secondary text-xl text-title mb-5">Recent orders</h2>
+            <h2 className="font-secondary text-xl text-title mb-5">{t('profile.recentOrders')}</h2>
             {ordersStatus === 'loading' ? (
               <div className="flex justify-center py-8"><Loader /></div>
             ) : orders && orders.length > 0 ? (
@@ -218,22 +221,22 @@ const ProfilePage = () => {
                       <div>
                         <p className="text-title">{order.orderNumber}</p>
                         <p className="text-[12.5px] text-accent font-light mt-0.5">
-                          {new Date(order.createdAt).toLocaleDateString()}
+                          {formatDate(order.createdAt)}
                         </p>
                       </div>
                       <div className="text-right">
                         <p className="text-title">{DisplayPriceInBdt(order.total)}</p>
-                        <p className="text-[12.5px] text-foreground font-light">{order.orderStatus}</p>
+                        <p className="text-[12.5px] text-foreground font-light">{translatedOrderStatusLabel(order.orderStatus, t)}</p>
                       </div>
                     </div>
                     <div className="mt-2 text-[12.5px] text-foreground font-light">
-                      {order.items.length} item(s)
+                      {order.items.length} {t('profile.itemsSuffix')}
                     </div>
                     <Link
                       href="/order/my-orders"
                       className="text-secondary text-[12.5px] border-b border-secondary mt-2 inline-block"
                     >
-                      View details →
+                      {t('profile.viewDetails')}
                     </Link>
                   </div>
                 ))}
@@ -242,12 +245,12 @@ const ProfilePage = () => {
                     href="/order/my-orders"
                     className="text-secondary text-[12.5px] border-b border-secondary block text-center mt-2 w-fit mx-auto"
                   >
-                    View all orders →
+                    {t('profile.viewAllOrders')}
                   </Link>
                 )}
               </div>
             ) : (
-              <p className="text-foreground font-light text-center py-8">No orders yet.</p>
+              <p className="text-foreground font-light text-center py-8">{t('profile.noOrdersYet')}</p>
             )}
           </div>
         </div>
@@ -256,11 +259,11 @@ const ProfilePage = () => {
         {isEditing && (
           <div className="fixed inset-0 bg-[#12281C]/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white max-w-md w-full p-7">
-              <h2 className="font-secondary text-2xl text-title mb-4">Edit profile</h2>
+              <h2 className="font-secondary text-2xl text-title mb-4">{t('profile.editProfileTitle')}</h2>
               <div className="flex flex-col gap-3.5">
                 <div className="grid grid-cols-2 gap-3.5">
                   <div>
-                    <label className="block text-[11px] tracking-[.14em] text-accent mb-1.5">FIRST NAME</label>
+                    <label className="block text-[11px] tracking-[.14em] text-accent mb-1.5">{t('profile.firstName')}</label>
                     <input
                       type="text"
                       value={editForm.firstName}
@@ -269,7 +272,7 @@ const ProfilePage = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] tracking-[.14em] text-accent mb-1.5">LAST NAME</label>
+                    <label className="block text-[11px] tracking-[.14em] text-accent mb-1.5">{t('profile.lastName')}</label>
                     <input
                       type="text"
                       value={editForm.lastName}
@@ -279,7 +282,7 @@ const ProfilePage = () => {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[11px] tracking-[.14em] text-accent mb-1.5">EMAIL</label>
+                  <label className="block text-[11px] tracking-[.14em] text-accent mb-1.5">{t('profile.email')}</label>
                   <input
                     type="email"
                     value={editForm.email}
@@ -288,7 +291,7 @@ const ProfilePage = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] tracking-[.14em] text-accent mb-1.5">PHONE</label>
+                  <label className="block text-[11px] tracking-[.14em] text-accent mb-1.5">{t('profile.phone')}</label>
                   <input
                     type="tel"
                     value={editForm.phone}
@@ -302,13 +305,13 @@ const ProfilePage = () => {
                     disabled={loading}
                     className="bg-secondary hover:bg-secondary-hover disabled:opacity-50 text-background px-5 py-2.5 text-[11px] tracking-[.16em] transition-colors"
                   >
-                    {loading ? 'SAVING…' : 'SAVE'}
+                    {loading ? t('profile.saving') : t('profile.save')}
                   </button>
                   <button
                     onClick={() => setIsEditing(false)}
                     className="border border-primary-hover text-title px-5 py-2.5 text-[11px] tracking-[.16em]"
                   >
-                    CANCEL
+                    {t('profile.cancel')}
                   </button>
                 </div>
               </div>
@@ -320,10 +323,10 @@ const ProfilePage = () => {
         {showPasswordModal && (
           <div className="fixed inset-0 bg-[#12281C]/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white max-w-md w-full p-7">
-              <h2 className="font-secondary text-2xl text-title mb-4">Change password</h2>
+              <h2 className="font-secondary text-2xl text-title mb-4">{t('profile.changePasswordTitle')}</h2>
               <div className="flex flex-col gap-3.5">
                 <div>
-                  <label className="block text-[11px] tracking-[.14em] text-accent mb-1.5">CURRENT PASSWORD</label>
+                  <label className="block text-[11px] tracking-[.14em] text-accent mb-1.5">{t('profile.currentPassword')}</label>
                   <input
                     type="password"
                     value={passwordData.currentPassword}
@@ -332,7 +335,7 @@ const ProfilePage = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] tracking-[.14em] text-accent mb-1.5">NEW PASSWORD</label>
+                  <label className="block text-[11px] tracking-[.14em] text-accent mb-1.5">{t('profile.newPassword')}</label>
                   <input
                     type="password"
                     value={passwordData.newPassword}
@@ -341,7 +344,7 @@ const ProfilePage = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] tracking-[.14em] text-accent mb-1.5">CONFIRM NEW PASSWORD</label>
+                  <label className="block text-[11px] tracking-[.14em] text-accent mb-1.5">{t('profile.confirmNewPassword')}</label>
                   <input
                     type="password"
                     value={passwordData.confirmPassword}
@@ -355,13 +358,13 @@ const ProfilePage = () => {
                     disabled={passwordLoading}
                     className="bg-secondary hover:bg-secondary-hover disabled:opacity-50 text-background px-5 py-2.5 text-[11px] tracking-[.16em] transition-colors"
                   >
-                    {passwordLoading ? 'UPDATING…' : 'UPDATE PASSWORD'}
+                    {passwordLoading ? t('profile.updating') : t('profile.updatePassword')}
                   </button>
                   <button
                     onClick={() => setShowPasswordModal(false)}
                     className="border border-primary-hover text-title px-5 py-2.5 text-[11px] tracking-[.16em]"
                   >
-                    CANCEL
+                    {t('profile.cancel')}
                   </button>
                 </div>
               </div>

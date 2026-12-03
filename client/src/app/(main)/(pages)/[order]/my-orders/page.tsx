@@ -5,7 +5,6 @@ import { AppDispatch, RootState } from "@/redux/store";
 import { fetchMyOrders } from "@/redux/slices/orderSlice";
 import { DisplayPriceInBdt } from "@/utils/DisplayPriceInBdt";
 import { translatedOrderStatusLabel } from "@/app/common/orderStatus";
-import { format } from "date-fns";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Loader from "@/app/(main)/components/UI/Loader";
@@ -18,7 +17,7 @@ const statusStyle = (status: string) => {
 };
 
 const MyOrdersPage = () => {
-    const { t } = useTranslation();
+    const { t, formatDate } = useTranslation();
     const dispatch = useDispatch<AppDispatch>();
     const router = useRouter();
     const { orders, myOrdersStatus, myOrdersError } = useSelector((state: RootState) => state.orderSlice);
@@ -86,7 +85,7 @@ const MyOrdersPage = () => {
                                 <div>
                                     <p className="font-secondary text-lg text-title">{order.orderNumber}</p>
                                     <p className="text-[12.5px] text-accent font-light mt-0.5">
-                                        {format(new Date(order.createdAt), "dd MMM yyyy, h:mm a")}
+                                        {formatDate(order.createdAt, { time: true })}
                                     </p>
                                 </div>
                                 <div className="text-right">

@@ -83,7 +83,7 @@ const Footer = () => {
                         </a>
                         <div className="flex items-center gap-2">
                             <IoLocationSharp className="shrink-0" size={16} />
-                            Avenue 5, Block C, Section 6, Mirpur, Dhaka 1216
+                            {t('common.address')}
                         </div>
                     </div>
                     {/* Social icons */}

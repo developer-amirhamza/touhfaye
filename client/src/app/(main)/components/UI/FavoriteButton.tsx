@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/redux/store';
 import { toggleFavorite, FavoriteItem } from '@/redux/slices/favoriteSlice';
 import toast from 'react-hot-toast';
+import { useTranslation } from '@/i18n/useTranslation';
 
 interface Props {
     product: { id: string; title: string; price: number; images?: string[]; pack?: string | null };
@@ -14,6 +15,7 @@ interface Props {
 // Heart toggle used on product cards and the product 
 // the design mock's favourite icon (outline when unsaved, filled when saved).
 const FavoriteButton: React.FC<Props> = ({ product, className = '', size = 17 }) => {
+    const { t } = useTranslation();
     const dispatch = useDispatch<AppDispatch>();
     const { items } = useSelector((state: RootState) => state.favoriteSlice);
     const active = items.some((i) => i.id === product.id);
@@ -29,14 +31,14 @@ const FavoriteButton: React.FC<Props> = ({ product, className = '', size = 17 })
             pack: product.pack,
         };
         dispatch(toggleFavorite(item));
-        toast.success(active ? 'Removed from favourites' : 'Saved to favourites');
+        toast.success(active ? t('favorites.removedFromFavourites') : t('favorites.savedToFavourites'));
     };
 
     return (
         <button
             onClick={handleClick}
-            title="Add to favourites"
-            aria-label={active ? 'Remove from favourites' : 'Add to favourites'}
+            title={t('favorites.addToFavourites')}
+            aria-label={active ? t('favorites.removeFromFavourites') : t('favorites.addToFavourites')}
             className={className}
         >
             <svg

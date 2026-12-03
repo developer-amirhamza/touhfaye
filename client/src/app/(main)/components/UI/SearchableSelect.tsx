@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslation } from "@/i18n/useTranslation";
 
 export interface SearchableOption {
     id: string;
@@ -35,6 +36,7 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
     className,
     footerOption,
 }) => {
+    const { t } = useTranslation();
     const [query, setQuery] = useState("");
     const [open, setOpen] = useState(false);
     const [highlight, setHighlight] = useState(0);
@@ -113,7 +115,7 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
             {open && !disabled && (
                 <div className="absolute z-20 top-full left-0 right-0 mt-1 max-h-56 overflow-y-auto bg-white border border-primary-hover shadow-lg">
                     {filtered.length === 0 ? (
-                        <div className="px-4 py-2.5 text-sm text-foreground font-light">No matches</div>
+                        <div className="px-4 py-2.5 text-sm text-foreground font-light">{t('location.noMatches')}</div>
                     ) : (
                         filtered.slice(0, 200).map((o, i) => (
                             <div

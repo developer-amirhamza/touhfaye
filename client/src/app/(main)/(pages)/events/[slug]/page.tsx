@@ -9,6 +9,7 @@ import AxiosToastError from '@/utils/AxiosToastError';
 import Loader from '@/app/(main)/components/UI/Loader';
 import { SITE_URL } from '@/utils/siteConfig';
 import touhfayeLogo from '@/assets/touhfaye-logo.png';
+import { useTranslation } from '@/i18n/useTranslation';
 
 interface FeedbackEntry {
   name: string;
@@ -35,6 +36,7 @@ interface EventDetail {
 }
 
 const EventDetailPage = () => {
+  const { t, formatDate } = useTranslation();
   const params = useParams();
   const slug = params.slug as string;
   const [event, setEvent] = useState<EventDetail>();
@@ -71,14 +73,14 @@ const EventDetailPage = () => {
   if (!event) {
     return (
       <div className="text-center py-20">
-        <p className="text-text-hover text-lg mb-4">Event not found.</p>
-        <Link href="/events" className="text-secondary font-semibold">← Back to Events</Link>
+        <p className="text-text-hover text-lg mb-4">{t('events.eventNotFound')}</p>
+        <Link href="/events" className="text-secondary font-semibold">{t('events.backToEvents')}</Link>
       </div>
     );
   }
 
   const date = event.eventDate
-    ? new Date(event.eventDate).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' })
+    ? formatDate(event.eventDate, { month: 'long' })
     : '';
   const nextEvent = related[0];
   const moreEvents = related.slice(1, 4);
@@ -91,8 +93,8 @@ const EventDetailPage = () => {
     window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`, '_blank', 'noopener,noreferrer');
   const copyLink = () => {
     navigator.clipboard.writeText(shareUrl)
-      .then(() => toast.success('Link copied'))
-      .catch(() => toast.error('Could not copy link'));
+      .then(() => toast.success(t('blog.linkCopied')))
+      .catch(() => toast.error(t('blog.couldNotCopy')));
   };
 
   const eventJsonLd = {
@@ -120,7 +122,7 @@ const EventDetailPage = () => {
 
       {/* Breadcrumb */}
       <div className="max-w-310 mx-auto px-5 sm:px-7 pt-7.5 text-[10.5px] tracking-[.26em] text-accent">
-        <Link href="/events" className="hover:text-title transition-colors">EVENTS</Link>
+        <Link href="/events" className="hover:text-title transition-colors">{t('header.events')}</Link>
         {event.category && <> / {event.category}</>}
       </div>
 
@@ -161,12 +163,12 @@ const EventDetailPage = () => {
 
         <div className="border-t border-primary-hover mt-7 pt-5.5 flex justify-between items-center gap-4.5 flex-wrap">
           <Link href="/events" className="text-[11px] tracking-[.16em] text-foreground border-b border-[#BDB29A] pb-0.75">
-            ← ALL EVENTS
+            {t('events.allEventsLink')}
           </Link>
           <div className="flex gap-4 text-[11px] tracking-[.16em] text-accent">
-            <span>SHARE</span>
-            <button onClick={shareOnFacebook} className="hover:text-title transition-colors cursor-pointer">FACEBOOK</button>
-            <button onClick={copyLink} className="hover:text-title transition-colors cursor-pointer">COPY LINK</button>
+            <span>{t('blog.share')}</span>
+            <button onClick={shareOnFacebook} className="hover:text-title transition-colors cursor-pointer">{t('blog.facebook')}</button>
+            <button onClick={copyLink} className="hover:text-title transition-colors cursor-pointer">{t('blog.copyLink')}</button>
           </div>
         </div>
       </section>
@@ -175,8 +177,8 @@ const EventDetailPage = () => {
       {designImages.length > 0 && (
         <section className="bg-secondary-light py-14 mt-14">
           <div className="max-w-310 mx-auto px-5 sm:px-7">
-            <div className="text-[11px] tracking-[.2em] text-accent mb-2">DESIGN</div>
-            <h2 className="font-secondary text-3xl text-title mb-7">How it was packaged</h2>
+            <div className="text-[11px] tracking-[.2em] text-accent mb-2">{t('events.design')}</div>
+            <h2 className="font-secondary text-3xl text-title mb-7">{t('events.howPackaged')}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {designImages.map((src, i) => (
                 <div key={src + i} className="bg-white shadow-[0_1px_2px_rgba(18,40,28,0.06),0_8px_24px_rgba(18,40,28,0.08)]">
@@ -193,7 +195,7 @@ const EventDetailPage = () => {
       {/* Feedback */}
       {feedback.length > 0 && (
         <section className="max-w-310 mx-auto px-5 sm:px-7 py-14">
-          <h2 className="font-secondary text-3xl text-title mb-7">What they said</h2>
+          <h2 className="font-secondary text-3xl text-title mb-7">{t('events.whatTheySaid')}</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {feedback.map((f, i) => (
               <div key={f.name + i} className="border border-primary-hover bg-white p-6 flex flex-col h-full">
@@ -214,8 +216,8 @@ const EventDetailPage = () => {
       {galleryImages.length > 0 && (
         <section className="bg-secondary-light py-14">
           <div className="max-w-310 mx-auto px-5 sm:px-7">
-            <div className="text-[11px] tracking-[.2em] text-accent mb-2">GALLERY</div>
-            <h2 className="font-secondary text-3xl text-title mb-7">Photos from the day</h2>
+            <div className="text-[11px] tracking-[.2em] text-accent mb-2">{t('events.gallery')}</div>
+            <h2 className="font-secondary text-3xl text-title mb-7">{t('events.photosFromDay')}</h2>
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5">
               {galleryImages.map((src, i) => (
                 <div
@@ -244,14 +246,14 @@ const EventDetailPage = () => {
               )}
             </div>
             <div>
-              <div className="text-[10px] tracking-[.2em] text-[#9FA890]">NEXT EVENT</div>
+              <div className="text-[10px] tracking-[.2em] text-[#9FA890]">{t('events.nextEvent')}</div>
               <div className="font-secondary text-2xl leading-[1.25] text-[#F3E9D2] mt-3">{nextEvent.title}</div>
               {nextEvent.excerpt && (
                 <div className="text-[13px] leading-[1.7] text-[#9FA890] font-light mt-2.5 max-w-[46ch]">
                   {nextEvent.excerpt}
                 </div>
               )}
-              <span className="inline-block text-[10.5px] tracking-[.18em] text-accent-light mt-4">VIEW →</span>
+              <span className="inline-block text-[10.5px] tracking-[.18em] text-accent-light mt-4">{t('events.view')}</span>
             </div>
           </Link>
         </section>
@@ -260,7 +262,7 @@ const EventDetailPage = () => {
       {/* More events */}
       {moreEvents.length > 0 && (
         <section className="max-w-310 mx-auto px-5 sm:px-7 pt-16">
-          <h2 className="font-secondary text-2xl text-title mb-6">More events</h2>
+          <h2 className="font-secondary text-2xl text-title mb-6">{t('events.moreEvents')}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6.5">
             {moreEvents.map((e) => (
               <Link
@@ -274,7 +276,7 @@ const EventDetailPage = () => {
                 <div className="p-5 flex flex-col gap-2 flex-1">
                   {e.category && <div className="text-[10px] tracking-[.18em] text-accent">{e.category}</div>}
                   <div className="font-secondary text-lg leading-snug text-title">{e.title}</div>
-                  <span className="text-[10.5px] tracking-[.18em] text-title mt-auto pt-2">VIEW →</span>
+                  <span className="text-[10.5px] tracking-[.18em] text-title mt-auto pt-2">{t('events.view')}</span>
                 </div>
               </Link>
             ))}
@@ -287,7 +289,7 @@ const EventDetailPage = () => {
         <div className="bg-secondary text-secondary-light p-9 md:p-12 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div>
             <h2 className="font-secondary text-2xl md:text-3xl text-background mb-2">
-              Planning something similar?
+              {t('events.planningSimilar')}
             </h2>
             <p className="text-secondary-light/80 font-light max-w-md">
               Tell us the occasion, the headcount and the date — we&apos;ll send a sample before the full run.
@@ -297,7 +299,7 @@ const EventDetailPage = () => {
             href="/contact-us"
             className="inline-block text-center bg-accent-light text-secondary hover:bg-accent px-7 py-3.5 text-[11.5px] tracking-[.18em] transition-colors shrink-0"
           >
-            MESSAGE US
+            {t('events.messageUs')}
           </Link>
         </div>
       </section>

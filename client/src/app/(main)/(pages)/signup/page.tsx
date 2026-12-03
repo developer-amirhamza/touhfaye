@@ -53,7 +53,7 @@ const SingUp = () => {
 
             const responseData = response.data;
             if (responseData.success) {
-                toast.success(responseData.message);
+                toast.success(t('auth.signUpSuccess'));
                 const response = await Axios({
                     ...SummeryApi.signin,
                     data: formData,

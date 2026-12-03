@@ -3,8 +3,10 @@ import React from 'react';
 import Link from 'next/link';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/redux/store';
+import { useTranslation } from '@/i18n/useTranslation';
 
 const CategoryCircles = () => {
+    const { t } = useTranslation();
     const { categories } = useSelector((state: RootState) => state.categorySlice);
 
     if (categories.length === 0) return null;
@@ -12,9 +14,9 @@ const CategoryCircles = () => {
     return (
         <section className="container mx-auto px-6 pt-16 pb-2">
             <div className="flex justify-between items-baseline gap-5 flex-wrap mb-7">
-                <h2 className="font-secondary text-3xl text-title">Shop by category</h2>
+                <h2 className="font-secondary text-3xl text-title">{t('home.shopByCategory')}</h2>
                 <Link href="/products" className="text-[11px] tracking-[.16em] border-b border-secondary text-secondary pb-1">
-                    ALL PRODUCTS
+                    {t('home.allProductsLink')}
                 </Link>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6">
@@ -32,7 +34,7 @@ const CategoryCircles = () => {
                         </div>
                         <div className="font-secondary text-lg text-title mt-4">{cat.title}</div>
                         <div className="text-[12px] text-accent font-light mt-1.5">
-                            {cat.products?.length ?? 0} product{(cat.products?.length ?? 0) === 1 ? '' : 's'}
+                            {cat.products?.length ?? 0} {t('home.productsSuffix')}
                         </div>
                     </Link>
                 ))}

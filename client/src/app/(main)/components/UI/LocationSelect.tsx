@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import SearchableSelect from "./SearchableSelect";
+import { useTranslation } from "@/i18n/useTranslation";
 
 interface GeoDivision { id: string; name: string; bn_name: string }
 interface GeoDistrict { id: string; division_id: string; name: string; bn_name: string }
@@ -20,7 +21,6 @@ interface GeoData {
 // Bashundhara, ...) aren't included — so every level can fall back to free
 // text instead of blocking the customer from checking out.
 const OTHER = "__other__";
-const OTHER_OPTION = { id: OTHER, name: "Other / not listed…" };
 
 interface LocationSelectProps {
     fieldClassName: string;
@@ -28,6 +28,8 @@ interface LocationSelectProps {
 }
 
 const LocationSelect: React.FC<LocationSelectProps> = ({ fieldClassName, onChange }) => {
+    const { t } = useTranslation();
+    const otherOption = { id: OTHER, name: t('location.otherNotListed') };
     const [geo, setGeo] = useState<GeoData | null>(null);
 
     const [divisionId, setDivisionId] = useState("");
@@ -83,7 +85,7 @@ const LocationSelect: React.FC<LocationSelectProps> = ({ fieldClassName, onChang
                     setUpazilaId(""); setUpazilaOther("");
                     setUnionId(""); setUnionOther("");
                 }}
-                placeholder="Division — type to search"
+                placeholder={t('location.division')}
                 required
                 className={fieldClassName}
             />
@@ -96,8 +98,8 @@ const LocationSelect: React.FC<LocationSelectProps> = ({ fieldClassName, onChang
                     setUpazilaId(""); setUpazilaOther("");
                     setUnionId(""); setUnionOther("");
                 }}
-                placeholder="District — type to search"
-                disabledPlaceholder="Select division first"
+                placeholder={t('location.district')}
+                disabledPlaceholder={t('location.selectDivisionFirst')}
                 disabled={!divisionId}
                 required
                 className={fieldClassName}
@@ -110,17 +112,17 @@ const LocationSelect: React.FC<LocationSelectProps> = ({ fieldClassName, onChang
                     setUpazilaId(id);
                     setUnionId(""); setUnionOther("");
                 }}
-                placeholder="Upazila / Thana — type to search"
-                disabledPlaceholder="Select district first"
+                placeholder={t('location.upazila')}
+                disabledPlaceholder={t('location.selectDistrictFirst')}
                 disabled={!districtId}
                 required={upazilaId !== OTHER}
                 className={fieldClassName}
-                footerOption={OTHER_OPTION}
+                footerOption={otherOption}
             />
 
             {upazilaId === OTHER && (
                 <input
-                    placeholder="Enter your area / Thana name"
+                    placeholder={t('location.enterAreaName')}
                     value={upazilaOther}
                     onChange={(e) => setUpazilaOther(e.target.value)}
                     required
@@ -133,15 +135,15 @@ const LocationSelect: React.FC<LocationSelectProps> = ({ fieldClassName, onChang
                     options={unions}
                     value={unionId}
                     onChange={(id) => setUnionId(id)}
-                    placeholder="Union (optional) — type to search"
-                    disabledPlaceholder="Select upazila first"
+                    placeholder={t('location.union')}
+                    disabledPlaceholder={t('location.selectUpazilaFirst')}
                     disabled={!upazilaId || upazilaId === OTHER}
                     className={fieldClassName}
-                    footerOption={OTHER_OPTION}
+                    footerOption={otherOption}
                 />
             ) : (
                 <input
-                    placeholder="Union / Ward (optional)"
+                    placeholder={t('location.unionWard')}
                     value={unionOther}
                     onChange={(e) => setUnionOther(e.target.value)}
                     disabled={!upazilaId}
@@ -151,7 +153,7 @@ const LocationSelect: React.FC<LocationSelectProps> = ({ fieldClassName, onChang
 
             {hasUnionOptions && unionId === OTHER && (
                 <input
-                    placeholder="Enter your union / ward name"
+                    placeholder={t('location.enterUnionName')}
                     value={unionOther}
                     onChange={(e) => setUnionOther(e.target.value)}
                     className={`${fieldClassName} sm:col-span-2`}

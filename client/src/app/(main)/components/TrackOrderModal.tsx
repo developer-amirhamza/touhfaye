@@ -4,7 +4,8 @@ import { FaTimes } from 'react-icons/fa';
 import Axios from '@/utils/Axios';
 import { SummeryApi } from '@/app/common/SummeryApi';
 import { DisplayPriceInBdt } from '@/utils/DisplayPriceInBdt';
-import { format } from 'date-fns';
+import { useTranslation } from '@/i18n/useTranslation';
+import { translatedOrderStatusLabel } from '@/app/common/orderStatus';
 
 interface TrackedOrder {
     orderNumber: string;
@@ -31,6 +32,7 @@ const STATUS_STYLES: Record<string, string> = {
 // on the order (order numbers are sequential, so number-only lookup would
 // let anyone enumerate other customers' orders). Both fields are kept.
 const TrackOrderModal: React.FC<Props> = ({ onClose }) => {
+    const { t, formatDate } = useTranslation();
     const [orderNumber, setOrderNumber] = useState('');
     const [email, setEmail] = useState('');
     const [loading, setLoading] = useState(false);
@@ -64,10 +66,10 @@ const TrackOrderModal: React.FC<Props> = ({ onClose }) => {
             if (response.data?.success) {
                 setOrder(response.data.data);
             } else {
-                setError(response.data?.message || "We couldn't find that order.");
+                setError(response.data?.message || t('trackOrder.notFound'));
             }
         } catch (err: any) {
-            setError(err?.response?.data?.message || "We couldn't find an order with that number and email. Double-check both and try again.");
+            setError(err?.response?.data?.message || t('trackOrder.notFoundDetailed'));
         } finally {
             setLoading(false);
         }
@@ -79,30 +81,30 @@ const TrackOrderModal: React.FC<Props> = ({ onClose }) => {
             <div className="fixed inset-0 md:inset-auto md:top-[12vh] md:left-1/2 md:-translate-x-1/2 w-full h-full md:w-[520px] md:h-auto md:max-w-[94vw] bg-background rounded-none md:rounded-2xl shadow-2xl z-[91] overflow-y-auto">
                 <div className="px-6 py-5 border-b border-primary-hover flex items-start gap-4">
                     <div className="flex-1">
-                        <div className="text-sm text-text tracking-wide">TRACK ORDER</div>
-                        <div className="font-secondary text-2xl mt-0.5 text-text-hover">Where is my order?</div>
+                        <div className="text-sm text-text tracking-wide">{t('header.trackOrderMobile')}</div>
+                        <div className="font-secondary text-2xl mt-0.5 text-text-hover">{t('trackOrder.whereIsMyOrder')}</div>
                     </div>
-                    <button onClick={onClose} aria-label="Close tracking" className="text-2xl text-text leading-none p-1">
+                    <button onClick={onClose} aria-label={t('trackOrder.closeTracking')} className="text-2xl text-text leading-none p-1">
                         <FaTimes />
                     </button>
                 </div>
                 <form onSubmit={handleSubmit} className="px-6 py-6 flex flex-col gap-3">
                     <div>
-                        <label className="block text-sm font-semibold mb-1.5 text-text-hover">Order number</label>
+                        <label className="block text-sm font-semibold mb-1.5 text-text-hover">{t('trackOrder.orderNumberLabel')}</label>
                         <input
                             value={orderNumber}
                             onChange={(e) => setOrderNumber(e.target.value)}
-                            placeholder="e.g. ORD-20260804-001"
+                            placeholder={t('trackOrder.orderNumberPlaceholder')}
                             className="w-full border border-primary-hover bg-white rounded-xl px-4 py-3 text-base outline-none focus:border-secondary"
                         />
                     </div>
                     <div>
-                        <label className="block text-sm font-semibold mb-1.5 text-text-hover">Email used on the order</label>
+                        <label className="block text-sm font-semibold mb-1.5 text-text-hover">{t('trackOrder.emailUsedLabel')}</label>
                         <input
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder="you@example.com"
+                            placeholder={t('auth.emailPlaceholder')}
                             className="w-full border border-primary-hover bg-white rounded-xl px-4 py-3 text-base outline-none focus:border-secondary"
                         />
                     </div>
@@ -111,12 +113,12 @@ const TrackOrderModal: React.FC<Props> = ({ onClose }) => {
                         disabled={loading || !orderNumber.trim() || !email.trim()}
                         className="mt-1 bg-secondary hover:bg-secondary-hover disabled:bg-gray-300 text-background font-semibold rounded-xl py-3 text-base transition-colors"
                     >
-                        {loading ? 'Tracking…' : 'Track order'}
+                        {loading ? t('trackOrder.trackingEllipsis') : t('trackOrder.trackOrderBtn')}
                     </button>
 
                     {!order && !error && (
                         <div className="text-sm text-text leading-relaxed mt-1">
-                            Both are in the confirmation email we sent you. No email? Message us on Messenger and we&apos;ll find it.
+                            {t('trackOrder.helpText')}
                         </div>
                     )}
                     {error && (
@@ -127,12 +129,12 @@ const TrackOrderModal: React.FC<Props> = ({ onClose }) => {
                             <div className="flex justify-between items-baseline gap-3 flex-wrap">
                                 <b className="text-lg text-text-hover">{order.orderNumber}</b>
                                 <span className={`rounded-full px-3 py-1 text-sm font-semibold ${STATUS_STYLES[order.orderStatus] || 'bg-gray-100 text-gray-700'}`}>
-                                    {order.orderStatus}
+                                    {translatedOrderStatusLabel(order.orderStatus, t)}
                                 </span>
                             </div>
                             <div className="mt-3 text-sm text-text flex flex-col gap-1">
-                                <span>Placed {format(new Date(order.createdAt), 'd MMM yyyy')}</span>
-                                <span>{order.items?.length || 0} item{(order.items?.length || 0) === 1 ? '' : 's'} · {DisplayPriceInBdt(order.total)}</span>
+                                <span>{t('orders.placedPrefix')} {formatDate(order.createdAt)}</span>
+                                <span>{order.items?.length || 0} {t('profile.itemsSuffix')} · {DisplayPriceInBdt(order.total)}</span>
                             </div>
                         </div>
                     )}

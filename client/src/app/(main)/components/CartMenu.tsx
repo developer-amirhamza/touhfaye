@@ -110,7 +110,7 @@ const CartMenu: React.FC<Type> = ({ close }) => {
                         </div>
                     ) : (
                         <div className="flex w-full flex-col items-center justify-center h-full">
-                            <Image src={emptyCart} className="object-scale-down" alt="empty bag" />
+                            <Image src={emptyCart} className="object-scale-down" alt={t('cart.emptyBag')} />
                             <Link
                                 href="/"
                                 onClick={close}

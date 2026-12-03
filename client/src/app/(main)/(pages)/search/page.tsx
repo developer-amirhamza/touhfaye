@@ -10,6 +10,7 @@ import Image from 'next/image';
 import AxiosToastError from '@/utils/AxiosToastError';
 import ProductGrid from '../../components/ProductGrid';
 import ProductCard from '../../components/ProductCard';
+import { useTranslation } from '@/i18n/useTranslation';
 
 interface Product {
     id: string;
@@ -20,6 +21,7 @@ interface Product {
 }
 
 const SearchContent = () => {
+    const { t } = useTranslation();
     const searchParams = useSearchParams();
     const textSearch = searchParams.get('q') || ''; // ?q=keyword
 
@@ -92,14 +94,14 @@ const SearchContent = () => {
         <section className="bg-background min-h-screen">
             <div className="container mx-auto px-6 py-10">
                 <p className="text-[12.5px] text-accent font-light mb-6">
-                    {data.length} result{data.length === 1 ? '' : 's'} for &ldquo;{textSearch}&rdquo;
+                    {data.length} {t('search.resultsFor')} &ldquo;{textSearch}&rdquo;
                 </p>
                 <InfiniteScroll
                     dataLength={data.length}
                     next={handleFetchMore}
                     hasMore={hasMore}
-                    loader={<div className="text-center py-4 text-foreground font-light">Loading more…</div>}
-                    endMessage={data.length > 0 ? <div className="text-center py-4 text-foreground font-light">No more products</div> : null}
+                    loader={<div className="text-center py-4 text-foreground font-light">{t('search.loadingMore')}</div>}
+                    endMessage={data.length > 0 ? <div className="text-center py-4 text-foreground font-light">{t('search.noMoreProducts')}</div> : null}
                 >
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
                         {loading && page === 1
@@ -127,8 +129,8 @@ const SearchContent = () => {
                             alt="No products found"
                             className="w-full h-full max-h-xs max-w-xs rounded-md object-scale-down"
                         />
-                        <p className="font-secondary text-2xl text-title mt-4">Nothing matches that search</p>
-                        <p className="text-foreground font-light mt-1">Try a different word, or browse the full collection.</p>
+                        <p className="font-secondary text-2xl text-title mt-4">{t('search.nothingMatches')}</p>
+                        <p className="text-foreground font-light mt-1">{t('search.tryDifferentWord')}</p>
                     </div>
                 )}
             </div>
@@ -137,8 +139,9 @@ const SearchContent = () => {
 };
 
 const SearchPage = () => {
+    const { t } = useTranslation();
     return (
-        <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><p>Loading...</p></div>}>
+        <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><p>{t('common.loadingEllipsis')}</p></div>}>
             <SearchContent />
         </Suspense>
     );

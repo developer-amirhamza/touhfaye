@@ -10,6 +10,7 @@ import Loader from '@/app/(main)/components/UI/Loader';
 import FaqAccordion, { FaqItem } from '@/app/(main)/components/UI/FaqAccordion';
 import { SITE_URL } from '@/utils/siteConfig';
 import touhfayeLogo from '@/assets/touhfaye-logo.png';
+import { useTranslation } from '@/i18n/useTranslation';
 
 interface Blog {
   id: string;
@@ -27,6 +28,7 @@ interface Blog {
 }
 
 const BlogDetailPage = () => {
+  const { t, formatDate } = useTranslation();
   const params = useParams();
   const slug = params.slug as string;
   const [blog, setBlog] = useState<Blog>();
@@ -75,16 +77,16 @@ const BlogDetailPage = () => {
   if (!blog) {
     return (
       <div className="text-center py-20">
-        <p className="text-text-hover text-lg mb-4">Article not found.</p>
-        <Link href="/blog" className="text-secondary font-semibold">← Back to Blog</Link>
+        <p className="text-text-hover text-lg mb-4">{t('blog.articleNotFound')}</p>
+        <Link href="/blog" className="text-secondary font-semibold">{t('blog.backToBlog')}</Link>
       </div>
     );
   }
 
   const date = blog.publishedAt
-    ? new Date(blog.publishedAt).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' })
+    ? formatDate(blog.publishedAt, { month: 'long' })
     : '';
-  const readLabel = `${blog.readTime ?? 5} min read`;
+  const readLabel = `${blog.readTime ?? 5} ${t('blog.minRead')}`;
   const nextPost = related[0];
   const morePosts = related.slice(1, 4);
 
@@ -93,8 +95,8 @@ const BlogDetailPage = () => {
     window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`, '_blank', 'noopener,noreferrer');
   const copyLink = () => {
     navigator.clipboard.writeText(shareUrl)
-      .then(() => toast.success('Link copied'))
-      .catch(() => toast.error('Could not copy link'));
+      .then(() => toast.success(t('blog.linkCopied')))
+      .catch(() => toast.error(t('blog.couldNotCopy')));
   };
 
   const articleJsonLd = {
@@ -122,7 +124,7 @@ const BlogDetailPage = () => {
 
       {/* Breadcrumb */}
       <div className="max-w-310 mx-auto px-5 sm:px-7 pt-7.5 text-[10.5px] tracking-[.26em] text-accent">
-        <Link href="/blog" className="hover:text-title transition-colors">STORIES</Link>
+        <Link href="/blog" className="hover:text-title transition-colors">{t('header.stories')}</Link>
         {blog.category && <> / {blog.category}</>}
       </div>
 
@@ -173,19 +175,19 @@ const BlogDetailPage = () => {
 
         {faqs.length > 0 && (
           <div className="border-t border-primary-hover mt-10 pt-8">
-            <h2 className="font-secondary text-2xl text-title mb-5">Frequently asked questions</h2>
+            <h2 className="font-secondary text-2xl text-title mb-5">{t('faq.eyebrow')}</h2>
             <FaqAccordion faqs={faqs} />
           </div>
         )}
 
         <div className="border-t border-primary-hover mt-7 pt-5.5 flex justify-between items-center gap-4.5 flex-wrap">
           <Link href="/blog" className="text-[11px] tracking-[.16em] text-foreground border-b border-[#BDB29A] pb-0.75">
-            ← ALL STORIES
+            {t('blog.allStoriesLink')}
           </Link>
           <div className="flex gap-4 text-[11px] tracking-[.16em] text-accent">
-            <span>SHARE</span>
-            <button onClick={shareOnFacebook} className="hover:text-title transition-colors cursor-pointer">FACEBOOK</button>
-            <button onClick={copyLink} className="hover:text-title transition-colors cursor-pointer">COPY LINK</button>
+            <span>{t('blog.share')}</span>
+            <button onClick={shareOnFacebook} className="hover:text-title transition-colors cursor-pointer">{t('blog.facebook')}</button>
+            <button onClick={copyLink} className="hover:text-title transition-colors cursor-pointer">{t('blog.copyLink')}</button>
           </div>
         </div>
       </section>
@@ -203,14 +205,14 @@ const BlogDetailPage = () => {
               )}
             </div>
             <div>
-              <div className="text-[10px] tracking-[.2em] text-[#9FA890]">NEXT STORY</div>
+              <div className="text-[10px] tracking-[.2em] text-[#9FA890]">{t('blog.nextStory')}</div>
               <div className="font-secondary text-2xl leading-[1.25] text-[#F3E9D2] mt-3">{nextPost.title}</div>
               {nextPost.excerpt && (
                 <div className="text-[13px] leading-[1.7] text-[#9FA890] font-light mt-2.5 max-w-[46ch]">
                   {nextPost.excerpt}
                 </div>
               )}
-              <span className="inline-block text-[10.5px] tracking-[.18em] text-accent-light mt-4">READ →</span>
+              <span className="inline-block text-[10.5px] tracking-[.18em] text-accent-light mt-4">{t('home.journal.read')}</span>
             </div>
           </Link>
         </section>
@@ -219,7 +221,7 @@ const BlogDetailPage = () => {
       {/* More stories */}
       {morePosts.length > 0 && (
         <section className="max-w-310 mx-auto px-5 sm:px-7 pt-16">
-          <h2 className="font-secondary text-2xl text-title mb-6">More stories</h2>
+          <h2 className="font-secondary text-2xl text-title mb-6">{t('blog.moreStories')}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6.5">
             {morePosts.map((b) => (
               <Link
@@ -233,7 +235,7 @@ const BlogDetailPage = () => {
                 <div className="p-5 flex flex-col gap-2 flex-1">
                   {b.category && <div className="text-[10px] tracking-[.18em] text-accent">{b.category}</div>}
                   <div className="font-secondary text-lg leading-snug text-title">{b.title}</div>
-                  <span className="text-[10.5px] tracking-[.18em] text-title mt-auto pt-2">READ →</span>
+                  <span className="text-[10.5px] tracking-[.18em] text-title mt-auto pt-2">{t('home.journal.read')}</span>
                 </div>
               </Link>
             ))}

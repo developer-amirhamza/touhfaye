@@ -10,6 +10,7 @@ import { addToCart } from '@/redux/slices/cartSlice';
 import { DisplayPriceInBdt } from '@/utils/DisplayPriceInBdt';
 import { validURLConvert } from '@/utils/validURLConvart';
 import toast from 'react-hot-toast';
+import { useTranslation } from '@/i18n/useTranslation';
 
 interface Props {
     close: () => void;
@@ -18,6 +19,7 @@ interface Props {
 // Matches the design mock's "Favourites drawer" — a slide-out panel from the
 // right, same treatment as the cart drawer.
 const FavoritesDrawer: React.FC<Props> = ({ close }) => {
+    const { t } = useTranslation();
     const dispatch = useDispatch<AppDispatch>();
     const router = useRouter();
     const { items } = useSelector((state: RootState) => state.favoriteSlice);
@@ -25,9 +27,9 @@ const FavoritesDrawer: React.FC<Props> = ({ close }) => {
     const addOne = async (id: string) => {
         const result = await dispatch(addToCart({ productId: id, quantity: 1 }));
         if (addToCart.fulfilled.match(result)) {
-            toast.success('Added to bag');
+            toast.success(t('cart.addedToBag'));
         } else {
-            toast.error((result.payload as string) || 'Failed to add');
+            toast.error((result.payload as string) || t('cart.addFailed'));
         }
     };
 
@@ -35,7 +37,7 @@ const FavoritesDrawer: React.FC<Props> = ({ close }) => {
         for (const item of items) {
             await dispatch(addToCart({ productId: item.id, quantity: 1 }));
         }
-        toast.success('Added all to bag');
+        toast.success(t('favorites.addedAllToBag'));
     };
 
     const goToBag = () => {
@@ -55,12 +57,12 @@ const FavoritesDrawer: React.FC<Props> = ({ close }) => {
             >
                 <div className="flex items-center justify-between gap-4 px-6.5 py-6 border-b border-primary-hover">
                     <div>
-                        <div className="font-secondary text-2xl text-title">Favourites</div>
+                        <div className="font-secondary text-2xl text-title">{t('header.favourites')}</div>
                         <div className="text-[12px] text-accent font-light mt-1">
-                            {items.length} item{items.length === 1 ? '' : 's'} saved
+                            {items.length} {t('profile.itemsSuffix')} {t('favorites.itemsSaved')}
                         </div>
                     </div>
-                    <button onClick={close} aria-label="Close" className="text-title p-1">
+                    <button onClick={close} aria-label={t('favorites.close')} className="text-title p-1">
                         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                             <line x1="5" y1="5" x2="19" y2="19" /><line x1="19" y1="5" x2="5" y2="19" />
                         </svg>
@@ -70,9 +72,9 @@ const FavoritesDrawer: React.FC<Props> = ({ close }) => {
                 <div className="flex-1 overflow-y-auto px-6.5">
                     {items.length === 0 ? (
                         <div className="py-15 text-center">
-                            <div className="font-secondary text-lg text-title">Nothing saved yet</div>
+                            <div className="font-secondary text-lg text-title">{t('favorites.nothingSavedYet')}</div>
                             <div className="text-[13px] text-foreground font-light mt-2 leading-relaxed">
-                                Tap the heart on any product to keep it here.
+                                {t('favorites.tapHeartHint')}
                             </div>
                         </div>
                     ) : (
@@ -91,11 +93,11 @@ const FavoritesDrawer: React.FC<Props> = ({ close }) => {
                                         <div className="flex items-center justify-between gap-2.5 mt-2.5">
                                             <span className="text-[13.5px] text-title">{DisplayPriceInBdt(item.price)}</span>
                                             <button onClick={() => addOne(item.id)} className="text-[10.5px] tracking-[.16em] text-title border-b border-title pb-0.5">
-                                                ADD
+                                                {t('favorites.add')}
                                             </button>
                                         </div>
                                     </div>
-                                    <button onClick={() => dispatch(removeFavorite(item.id))} title="Remove" className="text-accent text-base self-start">
+                                    <button onClick={() => dispatch(removeFavorite(item.id))} title={t('common.remove')} className="text-accent text-base self-start">
                                         ×
                                     </button>
                                 </div>
@@ -110,13 +112,13 @@ const FavoritesDrawer: React.FC<Props> = ({ close }) => {
                             onClick={addAllToBag}
                             className="bg-secondary hover:bg-secondary-hover text-background h-12.5 text-[11px] tracking-[.18em] transition-colors"
                         >
-                            ADD ALL TO BAG
+                            {t('favorites.addAllToBag')}
                         </button>
                         <button
                             onClick={goToBag}
                             className="border border-primary-hover hover:border-secondary text-title h-11.5 text-[11px] tracking-[.18em] transition-colors"
                         >
-                            VIEW BAG
+                            {t('favorites.viewBag')}
                         </button>
                     </div>
                 )}

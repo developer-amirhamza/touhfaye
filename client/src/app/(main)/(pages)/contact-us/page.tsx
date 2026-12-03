@@ -9,6 +9,7 @@ import Link from "next/link";
 import { SummeryApi } from "@/app/common/SummeryApi";
 import Axios from "@/utils/Axios";
 import AxiosToastError from "@/utils/AxiosToastError";
+import { useTranslation } from "@/i18n/useTranslation";
 
 const initialFormData = {
   firstName: "",
@@ -19,6 +20,7 @@ const initialFormData = {
 };
 
 const ContactUs = () => {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState(initialFormData);
   const [loading, setLoading] = useState(false);
 
@@ -42,7 +44,7 @@ const ContactUs = () => {
       });
       if (response.data?.success) {
         toast.success(
-          response.data.message || "Thanks — we'll be in touch shortly."
+          t('contact.thanksTouch')
         );
         setFormData(initialFormData);
       }
@@ -64,14 +66,13 @@ const ContactUs = () => {
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-12">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-secondary mb-3">
-            Contact
+            {t('contact.eyebrow')}
           </p>
           <h1 className="playfair-display text-3xl md:text-4xl text-foreground mb-4">
-            We&apos;re here to help
+            {t('contact.title')}
           </h1>
           <p className="text-text text-sm md:text-base leading-relaxed">
-            Order questions, bulk and corporate gifting, or help choosing something.
-            Messenger is the fastest way to reach us; the form below reaches the same inbox.
+            {t('contact.subtitle')}
           </p>
         </div>
 
@@ -81,25 +82,25 @@ const ContactUs = () => {
             <div className="bg-primary rounded-2xl p-6 flex flex-col gap-5">
               <ContactRow
                 icon={<IoCall size={18} />}
-                label="WhatsApp / Call"
+                label={t('contact.whatsappCall')}
                 value="+880 1613-696715"
                 href="tel:+8801613696715"
               />
               <ContactRow
                 icon={<IoMail size={18} />}
-                label="Email"
+                label={t('checkout.email')}
                 value="hello@touhfaye.com"
                 href="mailto:hello@touhfaye.com"
               />
               <ContactRow
                 icon={<IoLocationSharp size={18} />}
-                label="Pickup point"
-                value="Avenue 5, Block C, Section 6, Mirpur, Dhaka 1216"
+                label={t('contact.pickupPoint')}
+                value={t('common.address')}
               />
               <ContactRow
                 icon={<IoTimeOutline size={18} />}
-                label="Studio hours"
-                value="Sat–Thu, 11am–8pm"
+                label={t('contact.studioHours')}
+                value={t('contact.studioHoursValue')}
               />
 
               <div className="flex items-center gap-3 mt-2 pt-5 border-t border-black/10">
@@ -126,15 +127,13 @@ const ContactUs = () => {
 
             <div className="bg-primary rounded-2xl p-6">
               <h3 className="playfair-display text-lg text-foreground mb-2">
-                Corporate gifting
+                {t('contact.corporateGiftingTitle')}
               </h3>
               <p className="text-text text-sm leading-relaxed mb-4">
-                Twenty pieces and up, with your logo on the card or the box. We
-                send one wrapped sample before the full run so you can approve
-                it in hand.
+                {t('contact.corporateGiftingDesc')}
               </p>
               <span className="inline-block text-sm font-semibold text-secondary">
-                Minimum 20 pieces · 7–10 day lead time
+                {t('contact.corporateGiftingNote')}
               </span>
             </div>
           </div>
@@ -146,7 +145,7 @@ const ContactUs = () => {
               className="bg-white shadow-card rounded-2xl border border-black/5 p-7 flex flex-col gap-4"
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Field label="First Name">
+                <Field label={t('contact.firstNameLabel')}>
                   <input
                     className={inputClass}
                     type="text"
@@ -154,11 +153,11 @@ const ContactUs = () => {
                     id="firstName"
                     value={formData.firstName}
                     onChange={handleChange}
-                    placeholder="Your First Name"
+                    placeholder={t('contact.firstNamePlaceholder')}
                     required
                   />
                 </Field>
-                <Field label="Last Name">
+                <Field label={t('contact.lastNameLabel')}>
                   <input
                     className={inputClass}
                     type="text"
@@ -166,11 +165,11 @@ const ContactUs = () => {
                     id="lastName"
                     value={formData.lastName}
                     onChange={handleChange}
-                    placeholder="Your Last Name"
+                    placeholder={t('contact.lastNamePlaceholder')}
                     required
                   />
                 </Field>
-                <Field label="Email">
+                <Field label={t('checkout.email')}>
                   <input
                     className={inputClass}
                     type="email"
@@ -178,13 +177,13 @@ const ContactUs = () => {
                     id="email"
                     value={formData.email}
                     onChange={handleChange}
-                    placeholder="you@example.com"
+                    placeholder={t('auth.emailPlaceholder')}
                     required
                   />
                 </Field>
               </div>
 
-              <Field label="Phone (optional)">
+              <Field label={t('contact.phoneOptionalLabel')}>
                 <input
                   className={inputClass}
                   type="tel"
@@ -192,11 +191,11 @@ const ContactUs = () => {
                   id="phone"
                   value={formData.phone}
                   onChange={handleChange}
-                  placeholder="01XXXXXXXXX"
+                  placeholder={t('contact.phonePlaceholder')}
                 />
               </Field>
 
-              <Field label="Message">
+              <Field label={t('contact.messageLabel')}>
                 <textarea
                   className={inputClass}
                   name="message"
@@ -204,7 +203,7 @@ const ContactUs = () => {
                   rows={5}
                   value={formData.message}
                   onChange={handleChange}
-                  placeholder="How can we help?"
+                  placeholder={t('contact.messagePlaceholder')}
                   required
                 />
               </Field>
@@ -218,10 +217,10 @@ const ContactUs = () => {
                     : "bg-secondary/40 cursor-not-allowed"
                 }`}
               >
-                {loading ? "Sending…" : "Send message"}
+                {loading ? t('contact.sendingEllipsis') : t('contact.sendMessage')}
               </button>
               <p className="text-xs text-text/70 text-center">
-                We typically reply within one business day.
+                {t('contact.replyNote')}
               </p>
             </form>
           </div>

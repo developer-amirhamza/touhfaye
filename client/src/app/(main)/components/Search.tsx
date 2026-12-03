@@ -6,6 +6,7 @@ import Axios from '@/utils/Axios';
 import { SummeryApi } from '@/app/common/SummeryApi';
 import { DisplayPriceInBdt } from '@/utils/DisplayPriceInBdt';
 import { validURLConvert } from '@/utils/validURLConvart';
+import { useTranslation } from '@/i18n/useTranslation';
 
 interface SearchHit {
     id: string;
@@ -28,6 +29,7 @@ const DEBOUNCE_MS = 300;
 // Search icon that opens a full-width results overlay — mirrors the
 // design's takeover search panel rather than the old per-page navigation.
 const Search = () => {
+    const { t } = useTranslation();
     const router = useRouter();
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState('');
@@ -128,7 +130,7 @@ const Search = () => {
             <button
                 onClick={() => setOpen(true)}
                 className="p-2 rounded-full hover:bg-gray-100 text-gray-500 transition-colors"
-                aria-label="Open search"
+                aria-label={t('search.open')}
             >
                 <FaSearch size={18} />
             </button>
@@ -147,28 +149,28 @@ const Search = () => {
                                     ref={inputRef}
                                     value={query}
                                     onChange={(e) => setQuery(e.target.value)}
-                                    placeholder="Search products and care guides"
+                                    placeholder={t('search.placeholder')}
                                     className="flex-1 bg-transparent outline-none text-lg sm:text-xl text-text-hover"
                                 />
-                                <button onClick={close} aria-label="Close search" className="text-2xl text-text p-1">
+                                <button onClick={close} aria-label={t('search.close')} className="text-2xl text-text p-1">
                                     <FaTimes />
                                 </button>
                             </div>
 
                             {showIdle && (
                                 <div className="pt-5 text-base text-text">
-                                    Try &ldquo;candle&rdquo;, &ldquo;earrings&rdquo;, &ldquo;gift set&rdquo; or &ldquo;necklace&rdquo;.
+                                    {t('search.idleHint')}
                                 </div>
                             )}
                             {showEmpty && (
                                 <div className="pt-5 text-base text-text">
-                                    Nothing matched &ldquo;{term}&rdquo;. Try a simpler word.
+                                    {t('search.nothingMatchedPrefix')} &ldquo;{term}&rdquo;{t('search.nothingMatchedSuffix')}
                                 </div>
                             )}
                             {showHits && (
                                 <div className="pt-4">
                                     <div className="text-sm text-text mb-2.5 tracking-wide">
-                                        {hits.length} result{hits.length === 1 ? '' : 's'}
+                                        {hits.length} {t('search.resultsSuffix')}
                                     </div>
                                     <div className="flex flex-col gap-2 max-h-[46vh] overflow-y-auto">
                                         {hits.map((h) => (
@@ -178,7 +180,7 @@ const Search = () => {
                                                 className="text-left flex items-center gap-4 p-3.5 rounded-xl bg-white border border-primary-hover hover:border-secondary transition-colors"
                                             >
                                                 <span className="bg-primary text-secondary text-xs font-bold rounded-full px-3 py-1.5 whitespace-nowrap">
-                                                    {h.kind}
+                                                    {h.kind === 'Product' ? t('search.kindProduct') : h.kind === 'Blog' ? t('search.kindBlog') : h.kind}
                                                 </span>
                                                 <span className="flex-1 min-w-0">
                                                     <span className="block text-lg font-semibold text-text-hover truncate">{h.title}</span>

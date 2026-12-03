@@ -7,6 +7,7 @@ import { SummeryApi } from '@/app/common/SummeryApi';
 import Loader from '../../components/UI/Loader';
 import Breadcrumb from '../../components/UI/Breadcrumb';
 import FaqAccordion, { FaqItem } from '../../components/UI/FaqAccordion';
+import { useTranslation } from '@/i18n/useTranslation';
 
 interface Blog {
   id: string;
@@ -20,12 +21,6 @@ interface Blog {
   views: number;
 }
 
-const formatDate = (blog: Blog) =>
-  blog.publishedAt
-    ? new Date(blog.publishedAt).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' })
-    : '';
-
-const readLabel = (blog: Blog) => `${blog.readTime ?? 5} min read`;
 
 const BlogPage = () => {
   return (
@@ -36,6 +31,9 @@ const BlogPage = () => {
 };
 
 const BlogPageContent = () => {
+  const { t, formatDate: fmt } = useTranslation();
+  const formatDate = (blog: Blog) => (blog.publishedAt ? fmt(blog.publishedAt, { month: 'long' }) : '');
+  const readLabel = (blog: Blog) => `${blog.readTime ?? 5} ${t('blog.minRead')}`;
   const router = useRouter();
   const searchParams = useSearchParams();
   const [blogs, setBlogs] = useState<Blog[]>([]);
@@ -89,7 +87,7 @@ const BlogPageContent = () => {
   const lead = blogs[0];
   const rest = blogs.slice(1);
 
-  const storyCount = blogs.length + (blogs.length === 1 ? ' story' : ' stories');
+  const storyCount = `${blogs.length} ${t('blog.storiesSuffix')}`;
 
   const CardImage = ({ blog }: { blog: Blog }) => (
     <div className="relative bg-primary overflow-hidden" style={{ aspectRatio: '16/10' }}>
@@ -108,13 +106,13 @@ const BlogPageContent = () => {
       {/* Hero */}
       <section className="max-w-310 mx-auto px-5 sm:px-7 pt-10 pb-7.5 grid grid-cols-1 md:grid-cols-[1.05fr_0.95fr] gap-8 md:gap-11 items-end">
         <div>
-          <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Stories' }]} />
+          <Breadcrumb items={[{ label: t('common.homeBreadcrumb'), href: '/' }, { label: t('blog.storiesBreadcrumb') }]} />
           <h1 className="font-secondary text-4xl md:text-5xl lg:text-[56px] leading-[1.04] text-title mt-3">
-            Product stories
+            {t('home.journal.heading')}
           </h1>
         </div>
         <p className="text-[15px] leading-[1.75] text-foreground font-light max-w-[44ch] mb-1.5">
-          Notes on burning a candle properly, choosing a gift for someone you hardly know, and what happens on our packing table before a parcel leaves.
+          {t('blog.subtitle')}
         </p>
       </section>
 
@@ -129,7 +127,7 @@ const BlogPageContent = () => {
                 : 'bg-transparent text-paragraph border-primary-hover hover:border-secondary'
             }`}
           >
-            All stories
+            {t('blog.allStories')}
           </button>
           {categories.map((c) => (
             <button
@@ -152,7 +150,7 @@ const BlogPageContent = () => {
         {loading ? (
           <div className="flex justify-center py-20"><Loader /></div>
         ) : blogs.length === 0 ? (
-          <p className="text-center text-foreground py-20">No articles here yet — check back soon.</p>
+          <p className="text-center text-foreground py-20">{t('blog.noArticles')}</p>
         ) : (
           <>
             {/* Featured lead story */}
@@ -176,7 +174,7 @@ const BlogPageContent = () => {
                 )}
                 <div className="flex items-center gap-4 mt-5.5">
                   <span className="text-[10.5px] tracking-[.18em] text-title border-b border-title pb-0.75">
-                    READ THE POST
+                    {t('blog.readThePost')}
                   </span>
                   <span className="text-xs text-[#AEA795] font-light">{readLabel(lead)}</span>
                 </div>
@@ -207,7 +205,7 @@ const BlogPageContent = () => {
                         </p>
                       )}
                       <div className="flex justify-between items-baseline gap-3 mt-auto pt-2.5">
-                        <span className="text-[10.5px] tracking-[.18em] text-title">READ →</span>
+                        <span className="text-[10.5px] tracking-[.18em] text-title">{t('home.journal.read')}</span>
                         <span className="text-[11.5px] text-[#AEA795] font-light">{readLabel(blog)}</span>
                       </div>
                     </div>
@@ -223,15 +221,15 @@ const BlogPageContent = () => {
                   onClick={() => setPage((p) => p - 1)}
                   className="border border-primary-hover px-5 py-2.5 text-[12px] tracking-[.1em] text-title hover:border-secondary transition-colors disabled:opacity-40 disabled:hover:border-primary-hover"
                 >
-                  ← PREV
+                  {t('blog.prev')}
                 </button>
-                <span className="text-[12.5px] text-foreground font-light">Page {page} of {totalPages}</span>
+                <span className="text-[12.5px] text-foreground font-light">{t('blog.pageLabel')} {page} {t('blog.ofLabel')} {totalPages}</span>
                 <button
                   disabled={page === totalPages}
                   onClick={() => setPage((p) => p + 1)}
                   className="border border-primary-hover px-5 py-2.5 text-[12px] tracking-[.1em] text-title hover:border-secondary transition-colors disabled:opacity-40 disabled:hover:border-primary-hover"
                 >
-                  NEXT →
+                  {t('blog.next')}
                 </button>
               </div>
             )}
@@ -240,7 +238,7 @@ const BlogPageContent = () => {
 
         {faqs.length > 0 && (
           <div className="border-t border-primary-hover mt-14 pt-10">
-            <h2 className="font-secondary text-2xl text-title mb-5">Frequently asked questions</h2>
+            <h2 className="font-secondary text-2xl text-title mb-5">{t('faq.eyebrow')}</h2>
             <FaqAccordion faqs={faqs} />
           </div>
         )}

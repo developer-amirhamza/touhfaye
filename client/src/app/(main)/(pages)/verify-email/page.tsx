@@ -4,10 +4,12 @@ import Axios from '@/utils/Axios';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react'
+import { useTranslation } from '@/i18n/useTranslation';
 
 type Status = "pending" | "checking" | "success" | "error";
 
 const VerifyEmailContent = () => {
+    const { t } = useTranslation();
     const searchParams = useSearchParams();
     const code = searchParams.get("code");
     const [status, setStatus] = useState<Status>(code ? "checking" : "pending");
@@ -23,14 +25,14 @@ const VerifyEmailContent = () => {
                 });
                 if (response.data.success) {
                     setStatus("success");
-                    setMessage(response.data.message);
+                    setMessage(t('auth.emailVerifiedText'));
                 } else {
                     setStatus("error");
-                    setMessage(response.data.message || "This verification link is invalid.");
+                    setMessage(response.data.message || t('auth.invalidResetLink'));
                 }
             } catch (error: any) {
                 setStatus("error");
-                setMessage(error?.response?.data?.message || "This verification link is invalid or has expired.");
+                setMessage(error?.response?.data?.message || t('auth.invalidOrExpiredLink'));
             }
         })();
     }, [code]);
@@ -41,31 +43,31 @@ const VerifyEmailContent = () => {
                 <div className="bg-white border border-primary-hover shadow-[0_1px_2px_rgba(18,40,28,.05),0_12px_32px_rgba(18,40,28,.07)] p-10 flex justify-center items-center w-full max-w-md flex-col gap-5 text-center">
                     {status === "pending" && (
                         <>
-                            <h1 className="text-2xl text-text uppercase font-semibold">Check your email</h1>
+                            <h1 className="text-2xl text-text uppercase font-semibold">{t('auth.checkYourEmail')}</h1>
                             <p className="text-text-hover text-base">
-                                We&apos;ve sent a verification link to your email address. Click it to verify your account.
+                                {t('auth.verificationSentText')}
                             </p>
                         </>
                     )}
                     {status === "checking" && (
                         <>
-                            <h1 className="text-2xl text-text uppercase font-semibold">Verifying your email…</h1>
-                            <p className="text-text-hover text-base">Please wait a moment.</p>
+                            <h1 className="text-2xl text-text uppercase font-semibold">{t('auth.verifyingEmail')}</h1>
+                            <p className="text-text-hover text-base">{t('auth.pleaseWaitMoment')}</p>
                         </>
                     )}
                     {status === "success" && (
                         <>
-                            <h1 className="text-2xl text-text uppercase font-semibold">Email verified</h1>
+                            <h1 className="text-2xl text-text uppercase font-semibold">{t('auth.emailVerified')}</h1>
                             <p className="text-text-hover text-base">{message}</p>
                         </>
                     )}
                     {status === "error" && (
                         <>
-                            <h1 className="text-2xl text-text uppercase font-semibold">Verification failed</h1>
+                            <h1 className="text-2xl text-text uppercase font-semibold">{t('auth.verificationFailed')}</h1>
                             <p className="text-text-hover text-base">{message}</p>
                         </>
                     )}
-                    <Link href={"/"} className='text-xl font-bold text-secondary hover:underline'>Continue to your portal </Link>
+                    <Link href={"/"} className='text-xl font-bold text-secondary hover:underline'>{t('auth.continueToPortal')} </Link>
                 </div>
             </div>
         </section>
