@@ -7,6 +7,7 @@ import { IoCall, IoMail, IoLocationSharp } from 'react-icons/io5';
 import { FaFacebookF, FaInstagram } from 'react-icons/fa';
 import { useTranslation } from '@/i18n/useTranslation';
 import { TranslationKey } from '@/i18n/translations';
+import { SHOP_PHONE_DISPLAY, SHOP_PHONE_TEL } from '@/config/contact';
 
 const SHOP_LINKS: { labelKey: TranslationKey; href: string }[] = [
     { labelKey: 'footer.link.scentedCandles', href: '/products?category=candles' },
@@ -73,9 +74,9 @@ const Footer = () => {
                 <div className="flex flex-col gap-4">
                     <h3 className="text-[10.5px] font-medium uppercase tracking-[.2em] text-secondary-light/60 mb-1">{t('footer.contactHeading')}</h3>
                     <div className="flex flex-col gap-3 text-sm font-light text-secondary-light">
-                        <a href="tel:+8801613696715" className="flex items-center gap-2 hover:text-accent-light transition-colors">
+                        <a href={`tel:${SHOP_PHONE_TEL}`} className="flex items-center gap-2 hover:text-accent-light transition-colors">
                             <IoCall className="shrink-0" size={16} />
-                            +880 1613 696 715
+                            {SHOP_PHONE_DISPLAY}
                         </a>
                         <a href="mailto:hello@touhfaye.com" className="flex items-center gap-2 hover:text-accent-light transition-colors">
                             <IoMail className="shrink-0" size={16} />

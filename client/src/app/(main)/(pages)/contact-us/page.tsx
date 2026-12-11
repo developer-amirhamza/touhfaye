@@ -10,6 +10,7 @@ import { SummeryApi } from "@/app/common/SummeryApi";
 import Axios from "@/utils/Axios";
 import AxiosToastError from "@/utils/AxiosToastError";
 import { useTranslation } from "@/i18n/useTranslation";
+import { SHOP_PHONE_DISPLAY, SHOP_PHONE_TEL } from "@/config/contact";
 
 const initialFormData = {
   firstName: "",
@@ -83,8 +84,8 @@ const ContactUs = () => {
               <ContactRow
                 icon={<IoCall size={18} />}
                 label={t('contact.whatsappCall')}
-                value="+880 1613-696715"
-                href="tel:+8801613696715"
+                value={SHOP_PHONE_DISPLAY}
+                href={`tel:${SHOP_PHONE_TEL}`}
               />
               <ContactRow
                 icon={<IoMail size={18} />}

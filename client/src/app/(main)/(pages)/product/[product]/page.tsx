@@ -18,6 +18,9 @@ import FavoriteButton from '@/app/(main)/components/UI/FavoriteButton';
 import FaqAccordion, { FaqItem } from '@/app/(main)/components/UI/FaqAccordion';
 import { addToCart } from '@/redux/slices/cartSlice';
 import { useTranslation } from '@/i18n/useTranslation';
+import { FaWhatsapp } from 'react-icons/fa';
+import { IoCallOutline } from 'react-icons/io5';
+import { SHOP_PHONE_TEL, SHOP_WHATSAPP } from '@/config/contact';
 
 
 const ProductDetailsPage = () => {
@@ -190,6 +193,21 @@ const ProductDetailsPage = () => {
     // current selection, else the product's own discount-adjusted price.
     const activeVariant = data.variants?.find((v: any) => v.label === selectedVariantLabel);
     const finalPrice = activeVariant ? activeVariant.price : getDisplayPrice(data);
+
+    // Prefilled WhatsApp message with everything the shop needs to take the order.
+    const whatsappHref = (() => {
+        const chosenSwatch = swatchIndex !== null ? data.swatches?.[swatchIndex]?.name : undefined;
+        const option = [selectedVariantLabel, chosenSwatch].filter(Boolean).join(', ');
+        const lines = [
+            t('product.waGreeting'),
+            `${t('product.waProduct')}: ${localized(data, 'title')}`,
+            option ? `${t('product.waOption')}: ${option}` : '',
+            `${t('common.qty')}: ${qty}`,
+            `${t('product.waPrice')}: ${DisplayPriceInBdt(finalPrice * qty)}`,
+            typeof window !== 'undefined' ? `${t('product.waLink')}: ${window.location.href}` : '',
+        ].filter(Boolean);
+        return `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(lines.join('\n'))}`;
+    })();
 
     // Gallery combines photos and videos into one thumbnail rail. A chosen
     // swatch's own photo takes over the main viewer regardless of which
@@ -418,6 +436,24 @@ const ProductDetailsPage = () => {
                                 </button>
                             </>
                         )}
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 mt-3">
+                        <a
+                            href={whatsappHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="h-12.5 px-2 bg-[#25D366] hover:bg-[#1EBE5A] text-white flex items-center justify-center gap-2 text-[13px] font-medium transition-colors text-center"
+                        >
+                            <FaWhatsapp size={20} className="shrink-0" />
+                            {t('product.orderOnWhatsapp')}
+                        </a>
+                        <a
+                            href={`tel:${SHOP_PHONE_TEL}`}
+                            className="h-12.5 px-2 bg-accent hover:opacity-90 text-white flex items-center justify-center gap-2 text-[13px] font-medium transition-colors text-center"
+                        >
+                            <IoCallOutline size={19} className="shrink-0" />
+                            {t('product.callForOrder')}
+                        </a>
                     </div>
                     <div className="flex items-center gap-2.5 text-[12.5px] text-accent font-light mt-3.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
