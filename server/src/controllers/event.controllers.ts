@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import { optionalText } from '../utils/optionalText';
 import { errorHandler } from "../utils/errorHandler";
 import { prisma } from "../lib/prisma";
 
@@ -14,6 +15,7 @@ export const createEvent = async (req: Request, res: Response) => {
         const {
             title, excerpt, description, category, location, eventDate,
             coverImage, designImages, galleryImages, feedback, isPublished,
+            titleBn, excerptBn, descriptionBn, locationBn,
         } = req.body;
         if (!title || !description) return errorHandler(res, 400, 'Title and description required');
 
@@ -36,6 +38,10 @@ export const createEvent = async (req: Request, res: Response) => {
                 designImages: designImages || [],
                 galleryImages: galleryImages || [],
                 feedback: feedback || undefined,
+                titleBn: optionalText(titleBn) ?? null,
+                excerptBn: optionalText(excerptBn) ?? null,
+                descriptionBn: optionalText(descriptionBn) ?? null,
+                locationBn: optionalText(locationBn) ?? null,
                 slug: finalSlug,
                 isPublished: isPublished || false,
                 publishedAt: isPublished ? new Date() : null,
@@ -53,6 +59,7 @@ export const updateEvent = async (req: Request, res: Response) => {
         const {
             id, title, excerpt, description, category, location, eventDate,
             coverImage, designImages, galleryImages, feedback, isPublished,
+            titleBn, excerptBn, descriptionBn, locationBn,
         } = req.body;
         const existing = await prisma.event.findUnique({ where: { id: id as string } });
         if (!existing) return errorHandler(res, 400, 'The event is not found');
@@ -77,6 +84,10 @@ export const updateEvent = async (req: Request, res: Response) => {
         if (designImages !== undefined) updatedData.designImages = designImages;
         if (galleryImages !== undefined) updatedData.galleryImages = galleryImages;
         if (feedback !== undefined) updatedData.feedback = feedback;
+        if (titleBn !== undefined) updatedData.titleBn = optionalText(titleBn);
+        if (excerptBn !== undefined) updatedData.excerptBn = optionalText(excerptBn);
+        if (descriptionBn !== undefined) updatedData.descriptionBn = optionalText(descriptionBn);
+        if (locationBn !== undefined) updatedData.locationBn = optionalText(locationBn);
         if (isPublished !== undefined) {
             updatedData.isPublished = isPublished;
             updatedData.publishedAt = isPublished ? new Date() : null;

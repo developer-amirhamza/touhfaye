@@ -37,6 +37,10 @@ const EventForm: React.FC<EventFormProps> = ({ initialData, isEdit = false, even
     eventDate: '',
     coverImage: '',
     isPublished: false,
+    titleBn: '',
+    excerptBn: '',
+    descriptionBn: '',
+    locationBn: '',
   });
   const [designImages, setDesignImages] = useState<string[]>([]);
   const [galleryImages, setGalleryImages] = useState<string[]>([]);
@@ -53,6 +57,10 @@ const EventForm: React.FC<EventFormProps> = ({ initialData, isEdit = false, even
         eventDate: toDateInput(initialData.eventDate),
         coverImage: initialData.coverImage || '',
         isPublished: initialData.isPublished || false,
+        titleBn: initialData.titleBn || '',
+        excerptBn: initialData.excerptBn || '',
+        descriptionBn: initialData.descriptionBn || '',
+        locationBn: initialData.locationBn || '',
       });
       setDesignImages(initialData.designImages || []);
       setGalleryImages(initialData.galleryImages || []);
@@ -92,6 +100,11 @@ const EventForm: React.FC<EventFormProps> = ({ initialData, isEdit = false, even
       galleryImages,
       feedback: feedback.filter(f => f.name || f.quote),
       isPublished: form.isPublished,
+      // Sent as-is so clearing a Bangla field removes it on update.
+      titleBn: form.titleBn,
+      excerptBn: form.excerptBn,
+      descriptionBn: form.descriptionBn,
+      locationBn: form.locationBn,
     };
 
     try {
@@ -292,6 +305,28 @@ const EventForm: React.FC<EventFormProps> = ({ initialData, isEdit = false, even
           </div>
         </div>
 
+        <div className="border border-primary-hover rounded-lg p-4 space-y-4">
+          <div>
+            <h3 className="font-semibold text-title">Bangla version (optional)</h3>
+            <p className="text-sm text-paragraph">Shown to visitors who pick বাংলা or a regional language. Leave blank to show the English text.</p>
+          </div>
+          <div>
+            <label className={labelClass}>Title (বাংলা)</label>
+            <input type="text" name="titleBn" value={form.titleBn} onChange={handleChange} className={inputClass} />
+          </div>
+          <div>
+            <label className={labelClass}>Excerpt (বাংলা)</label>
+            <textarea name="excerptBn" value={form.excerptBn} onChange={handleChange} rows={3} className={inputClass} />
+          </div>
+          <div>
+            <label className={labelClass}>Description (বাংলা)</label>
+            <RichTextEditor value={form.descriptionBn} onChange={(html) => setForm(prev => ({ ...prev, descriptionBn: html }))} />
+          </div>
+          <div>
+            <label className={labelClass}>Location (বাংলা)</label>
+            <input type="text" name="locationBn" value={form.locationBn} onChange={handleChange} className={inputClass} />
+          </div>
+        </div>
         <div className="flex items-center gap-2">
           <input
             type="checkbox"

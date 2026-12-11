@@ -27,6 +27,9 @@ const BlogForm: React.FC<BlogFormProps> = ({ initialData, isEdit = false, blogId
     category: '',
     tags: '',
     isPublished: false,
+    titleBn: '',
+    excerptBn: '',
+    contentBn: '',
   });
 
   useEffect(() => {
@@ -39,6 +42,9 @@ const BlogForm: React.FC<BlogFormProps> = ({ initialData, isEdit = false, blogId
         category: initialData.category || '',
         tags: initialData.tags?.join(', ') || '',
         isPublished: initialData.isPublished || false,
+        titleBn: initialData.titleBn || '',
+        excerptBn: initialData.excerptBn || '',
+        contentBn: initialData.contentBn || '',
       });
     }
   }, [initialData]);
@@ -66,6 +72,10 @@ const BlogForm: React.FC<BlogFormProps> = ({ initialData, isEdit = false, blogId
       category: form.category || undefined,
       tags: tagsArray,
       isPublished: form.isPublished,
+      // Sent as-is so clearing a Bangla field removes it on update.
+      titleBn: form.titleBn,
+      excerptBn: form.excerptBn,
+      contentBn: form.contentBn,
     };
 
     try {
@@ -170,6 +180,24 @@ const BlogForm: React.FC<BlogFormProps> = ({ initialData, isEdit = false, blogId
               placeholder="candles, gifting, studio"
               className={inputClass}
             />
+          </div>
+        </div>
+        <div className="border border-primary-hover rounded-lg p-4 space-y-4">
+          <div>
+            <h3 className="font-semibold text-title">Bangla version (optional)</h3>
+            <p className="text-sm text-paragraph">Shown to visitors who pick বাংলা or a regional language. Leave blank to show the English text.</p>
+          </div>
+          <div>
+            <label className={labelClass}>Title (বাংলা)</label>
+            <input type="text" name="titleBn" value={form.titleBn} onChange={handleChange} className={inputClass} />
+          </div>
+          <div>
+            <label className={labelClass}>Excerpt (বাংলা)</label>
+            <textarea name="excerptBn" value={form.excerptBn} onChange={handleChange} rows={3} className={inputClass} />
+          </div>
+          <div>
+            <label className={labelClass}>Content (বাংলা)</label>
+            <RichTextEditor value={form.contentBn} onChange={(html) => setForm(prev => ({ ...prev, contentBn: html }))} />
           </div>
         </div>
         <div className="flex items-center gap-2">

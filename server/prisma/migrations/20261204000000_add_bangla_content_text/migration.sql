@@ -1,0 +1,31 @@
+-- Optional Bangla versions of admin-authored content for the storefront language switcher.
+ALTER TABLE "Product"
+ADD COLUMN IF NOT EXISTS "packBn" TEXT,
+ADD COLUMN IF NOT EXISTS "absorbencyBn" TEXT,
+ADD COLUMN IF NOT EXISTS "pricingNotesBn" TEXT,
+ADD COLUMN IF NOT EXISTS "swatchLabelBn" TEXT;
+
+ALTER TABLE "Blog"
+ADD COLUMN IF NOT EXISTS "titleBn" TEXT,
+ADD COLUMN IF NOT EXISTS "excerptBn" TEXT,
+ADD COLUMN IF NOT EXISTS "contentBn" TEXT;
+
+ALTER TABLE "Event"
+ADD COLUMN IF NOT EXISTS "titleBn" TEXT,
+ADD COLUMN IF NOT EXISTS "excerptBn" TEXT,
+ADD COLUMN IF NOT EXISTS "descriptionBn" TEXT,
+ADD COLUMN IF NOT EXISTS "locationBn" TEXT;
+
+ALTER TABLE "Faq"
+ADD COLUMN IF NOT EXISTS "questionBn" TEXT,
+ADD COLUMN IF NOT EXISTS "answerBn" TEXT;
+
+ALTER TABLE "Category"
+ADD COLUMN IF NOT EXISTS "titleBn" TEXT;
+
+ALTER TABLE "Subcategory"
+ADD COLUMN IF NOT EXISTS "titleBn" TEXT;
+
+ALTER TABLE "Testimonial"
+ADD COLUMN IF NOT EXISTS "quoteBn" TEXT,
+ADD COLUMN IF NOT EXISTS "locationBn" TEXT;

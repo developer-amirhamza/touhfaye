@@ -12,6 +12,8 @@ interface Faq {
     id: string;
     question: string;
     answer: string;
+    questionBn?: string | null;
+    answerBn?: string | null;
     surface: Surface;
     blogId?: string | null;
     productId?: string | null;
@@ -55,7 +57,7 @@ const SURFACES: { value: Surface; label: string }[] = [
 
 const surfaceLabel = (s: Surface) => SURFACES.find((x) => x.value === s)?.label ?? s;
 
-const emptyForm = { question: "", answer: "", surface: "FAQ_PAGE" as Surface, blogId: "", productId: "", category: "", order: 0 };
+const emptyForm = { question: "", answer: "", questionBn: "", answerBn: "", surface: "FAQ_PAGE" as Surface, blogId: "", productId: "", category: "", order: 0 };
 
 const AdminFaqsPage = () => {
     const [faqs, setFaqs] = useState<Faq[]>([]);
@@ -120,6 +122,8 @@ const AdminFaqsPage = () => {
         setForm({
             question: f.question,
             answer: f.answer,
+            questionBn: f.questionBn || "",
+            answerBn: f.answerBn || "",
             surface: f.surface,
             blogId: f.blogId || "",
             productId: f.productId || "",
@@ -150,6 +154,8 @@ const AdminFaqsPage = () => {
             const payload = {
                 question: form.question,
                 answer: form.answer,
+                questionBn: form.questionBn,
+                answerBn: form.answerBn,
                 surface: form.surface,
                 order: form.order,
                 blogId: form.surface === "BLOG_POST" ? form.blogId : undefined,
@@ -325,6 +331,24 @@ const AdminFaqsPage = () => {
                                     rows={4}
                                     className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                                     placeholder="The answer shown to visitors"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Question (বাংলা) <span className="text-gray-400 font-normal">optional</span></label>
+                                <input
+                                    type="text"
+                                    value={form.questionBn}
+                                    onChange={(e) => setForm((f) => ({ ...f, questionBn: e.target.value }))}
+                                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Answer (বাংলা) <span className="text-gray-400 font-normal">optional</span></label>
+                                <textarea
+                                    value={form.answerBn}
+                                    onChange={(e) => setForm((f) => ({ ...f, answerBn: e.target.value }))}
+                                    rows={4}
+                                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                                 />
                             </div>
 

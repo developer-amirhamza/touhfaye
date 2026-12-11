@@ -12,12 +12,14 @@ interface Testimonial {
     role?: string;
     location?: string;
     quote: string;
+    quoteBn?: string | null;
+    locationBn?: string | null;
     rating: number;
     isActive: boolean;
     createdAt: string;
 }
 
-const emptyForm = { name: "", role: "", location: "", quote: "", rating: 5 };
+const emptyForm = { name: "", role: "", location: "", quote: "", quoteBn: "", locationBn: "", rating: 5 };
 
 const RatingStars = ({ rating }: { rating: number }) => (
     <div className="flex items-center gap-0.5 text-amber-400">
@@ -70,7 +72,7 @@ const AdminTestimonialsPage = () => {
 
     const openEdit = (t: Testimonial) => {
         setEditing(t);
-        setForm({ name: t.name, role: t.role || "", location: t.location || "", quote: t.quote, rating: t.rating });
+        setForm({ name: t.name, role: t.role || "", location: t.location || "", quote: t.quote, quoteBn: t.quoteBn || "", locationBn: t.locationBn || "", rating: t.rating });
         setShowModal(true);
     };
 
@@ -292,6 +294,24 @@ const AdminTestimonialsPage = () => {
                                     rows={3}
                                     className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                                     placeholder="What did they say?"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Quote (বাংলা) <span className="text-gray-400 font-normal">optional</span></label>
+                                <textarea
+                                    value={form.quoteBn}
+                                    onChange={(e) => setForm((f) => ({ ...f, quoteBn: e.target.value }))}
+                                    rows={3}
+                                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Location (বাংলা) <span className="text-gray-400 font-normal">optional</span></label>
+                                <input
+                                    type="text"
+                                    value={form.locationBn}
+                                    onChange={(e) => setForm((f) => ({ ...f, locationBn: e.target.value }))}
+                                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                                 />
                             </div>
                             <div>

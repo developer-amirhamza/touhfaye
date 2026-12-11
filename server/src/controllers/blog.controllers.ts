@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import { optionalText } from '../utils/optionalText';
 import { errorHandler } from "../utils/errorHandler";
 import { prisma } from "../lib/prisma";
 import { string } from "zod";
@@ -14,7 +15,7 @@ const generateSlug = (title: string): string => {
 
 export const createBlog = async (req: Request, res: Response) => {
     try {
-        const { title, content, excerpt, featuredImage, category, tags, isPublished } = req.body;
+        const { title, content, excerpt, featuredImage, category, tags, isPublished, titleBn, excerptBn, contentBn } = req.body;
         if (!title || !content) return errorHandler(res, 400, 'Title and content required');
 
         let slug = generateSlug(title);
@@ -32,6 +33,9 @@ export const createBlog = async (req: Request, res: Response) => {
                 featuredImage,
                 category,
                 tags: tags || [],
+                titleBn: optionalText(titleBn) ?? null,
+                excerptBn: optionalText(excerptBn) ?? null,
+                contentBn: optionalText(contentBn) ?? null,
                 slug: finalSlug,
                 isPublished: isPublished || false,
                 publishedAt: isPublished ? new Date() : null,
@@ -48,7 +52,7 @@ export const createBlog = async (req: Request, res: Response) => {
 
 export const updateBlog = async (req: Request, res: Response) => {
     try {
-        const { id,title, content, excerpt, featuredImage, category, tags, isPublished } = req.body;
+        const { id,title, content, excerpt, featuredImage, category, tags, isPublished, titleBn, excerptBn, contentBn } = req.body;
         const existing = await prisma.blog.findUnique({ where: { id: id as string } })
         if (!existing) return errorHandler(res, 400, 'The blog is not found');
 
@@ -67,6 +71,9 @@ export const updateBlog = async (req: Request, res: Response) => {
         if (excerpt !== undefined) updatedData.excerpt = excerpt;
         if (category !== undefined) updatedData.category = category;
         if (tags !== undefined) updatedData.tags = tags;
+        if (titleBn !== undefined) updatedData.titleBn = optionalText(titleBn);
+        if (excerptBn !== undefined) updatedData.excerptBn = optionalText(excerptBn);
+        if (contentBn !== undefined) updatedData.contentBn = optionalText(contentBn);
         if (featuredImage !== undefined) updatedData.featuredImage = featuredImage;
         if (isPublished !== undefined) {
             updatedData.isPublished = isPublished;

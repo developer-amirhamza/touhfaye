@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { optionalText } from '../utils/optionalText';
 import { prisma } from '../lib/prisma';
 import { errorHandler } from '../utils/errorHandler';
 
@@ -38,7 +39,7 @@ export const getSubcategoryBySlug = async (req: Request, res: Response) => {
 // CREATE subcategory (admin only)
 export const createSubcategory = async (req: Request, res: Response) => {
     try {
-        const { title, categoryId } = req.body;
+        const { title, categoryId, titleBn } = req.body;
         if (!title || !categoryId) return errorHandler(res, 400, "Title and categoryId required");
 
         const category = await prisma.category.findUnique({ where: { id: categoryId } });
@@ -52,7 +53,7 @@ export const createSubcategory = async (req: Request, res: Response) => {
         }
 
         const subcategory = await prisma.subcategory.create({
-            data: { title, slug: finalSlug, categoryId },
+            data: { title, slug: finalSlug, categoryId, titleBn: optionalText(titleBn) ?? null },
         });
         return errorHandler(res, 201, "Subcategory created", false, subcategory);
     } catch (error: any) {
@@ -64,7 +65,7 @@ export const createSubcategory = async (req: Request, res: Response) => {
 export const updateSubcategory = async (req: Request, res: Response) => {
     try {
         const { id } = req.body;
-        const { title } = req.body;
+        const { title, titleBn } = req.body;
         const existing = await prisma.subcategory.findUnique({ where: { id:id as string } });
         if (!existing) return errorHandler(res, 404, "Subcategory not found");
 
@@ -78,6 +79,7 @@ export const updateSubcategory = async (req: Request, res: Response) => {
             });
             if (conflict) return errorHandler(res, 409, "Subcategory title already exists in this category");
         }
+        if (titleBn !== undefined) updateData.titleBn = optionalText(titleBn);
         const updated = await prisma.subcategory.update({ where: {  id:id as string }, data: updateData });
         return errorHandler(res, 200, "Subcategory updated", false, updated);
     } catch (error: any) {

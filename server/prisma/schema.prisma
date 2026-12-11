@@ -183,6 +183,10 @@ model Product {
   descriptionBn     String?
   longDescriptionBn String?
   keyFeaturesBn     String[] @default([])
+  packBn            String?
+  absorbencyBn      String?
+  pricingNotesBn    String?
+  swatchLabelBn     String?
   price         Float
   discount      Float?
   stock         Int          @default(0)
@@ -252,6 +256,9 @@ model Reviews {
 model Category {
   id            String        @id @default(dbgenerated("gen_random_uuid()"))
   title         String        @unique
+  // Optional Bangla versions for the storefront language switcher (falls back
+  // to the English field when empty).
+  titleBn       String?
   slug          String        @unique
   image         String?
   createdAt     DateTime      @default(now())
@@ -263,6 +270,9 @@ model Category {
 model Subcategory {
   id         String    @id @default(uuid())
   title      String
+  // Optional Bangla versions for the storefront language switcher (falls back
+  // to the English field when empty).
+  titleBn    String?
   slug       String
   categoryId String
   createdAt  DateTime  @default(now())
@@ -382,6 +392,10 @@ model Testimonial {
   role      String?
   location  String?
   quote     String
+  // Optional Bangla versions for the storefront language switcher (falls back
+  // to the English field when empty).
+  quoteBn    String?
+  locationBn String?
   rating    Int      @default(5)
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
@@ -394,6 +408,11 @@ model Blog {
   slug          String    @unique
   excerpt       String?
   content       String
+  // Optional Bangla versions for the storefront language switcher (falls back
+  // to the English field when empty).
+  titleBn       String?
+  excerptBn     String?
+  contentBn     String?
   featuredImage String?
   authorId      String?
   category      String?
@@ -418,6 +437,12 @@ model Event {
   slug          String    @unique
   excerpt       String?
   description   String
+  // Optional Bangla versions for the storefront language switcher (falls back
+  // to the English field when empty).
+  titleBn       String?
+  excerptBn     String?
+  descriptionBn String?
+  locationBn    String?
   category      String?
   location      String?
   eventDate     DateTime?
@@ -443,6 +468,10 @@ model Faq {
   id        String   @id @default(uuid())
   question  String
   answer    String
+  // Optional Bangla versions for the storefront language switcher (falls back
+  // to the English field when empty).
+  questionBn String?
+  answerBn   String?
   // FAQ_PAGE | BLOG_POST | BLOG_LIST | PRODUCT_PAGE | PRODUCT_LIST | PORTAL
   surface   String   @default("FAQ_PAGE")
   blogId    String?

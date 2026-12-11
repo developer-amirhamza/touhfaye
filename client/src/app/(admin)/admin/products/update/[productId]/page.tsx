@@ -55,6 +55,10 @@ const ProductEditPage = () => {
   const [longDescriptionBn, setLongDescriptionBn] = useState('');
   const [keyFeaturesBn, setKeyFeaturesBn] = useState<string[]>([]);
   const [featureBnInput, setFeatureBnInput] = useState('');
+  const [packBn, setPackBn] = useState('');
+  const [absorbencyBn, setAbsorbencyBn] = useState('');
+  const [pricingNotesBn, setPricingNotesBn] = useState('');
+  const [swatchLabelBn, setSwatchLabelBn] = useState('');
   const [swatchLabel, setSwatchLabel] = useState('');
   const [swatches, setSwatches] = useState<Swatch[]>([]);
   const [swatchNameInput, setSwatchNameInput] = useState('');
@@ -112,6 +116,10 @@ const ProductEditPage = () => {
           setDescriptionBn(product.descriptionBn || '');
           setLongDescriptionBn(product.longDescriptionBn || '');
           setKeyFeaturesBn(product.keyFeaturesBn || []);
+          setPackBn(product.packBn || '');
+          setAbsorbencyBn(product.absorbencyBn || '');
+          setPricingNotesBn(product.pricingNotesBn || '');
+          setSwatchLabelBn(product.swatchLabelBn || '');
           setSwatchLabel(product.swatchLabel || '');
           setSwatches(Array.isArray(product.swatches) ? product.swatches : []);
           setSizes(product.sizes || []);
@@ -275,6 +283,10 @@ const ProductEditPage = () => {
       descriptionBn,
       longDescriptionBn,
       keyFeaturesBn,
+      packBn,
+      absorbencyBn,
+      pricingNotesBn,
+      swatchLabelBn,
       variants: variants.map(v => ({ label: v.label, price: parseFloat(v.price) })),
       collectionTag: collectionTag || null,
     };
@@ -589,6 +601,44 @@ const ProductEditPage = () => {
               type="text"
               value={titleBn}
               onChange={(e) => setTitleBn(e.target.value)}
+              className="w-full border rounded px-3 py-2 bg-white"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium mb-1">Pack (বাংলা)</label>
+            <input
+              type="text"
+              value={packBn}
+              onChange={(e) => setPackBn(e.target.value)}
+              placeholder="e.g. ৩০টির প্যাক"
+              className="w-full border rounded px-3 py-2 bg-white"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium mb-1">Absorbency (বাংলা)</label>
+            <input
+              type="text"
+              value={absorbencyBn}
+              onChange={(e) => setAbsorbencyBn(e.target.value)}
+              className="w-full border rounded px-3 py-2 bg-white"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium mb-1">Pricing notes (বাংলা)</label>
+            <input
+              type="text"
+              value={pricingNotesBn}
+              onChange={(e) => setPricingNotesBn(e.target.value)}
+              className="w-full border rounded px-3 py-2 bg-white"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium mb-1">Swatch label (বাংলা)</label>
+            <input
+              type="text"
+              value={swatchLabelBn}
+              onChange={(e) => setSwatchLabelBn(e.target.value)}
+              placeholder="e.g. রঙ"
               className="w-full border rounded px-3 py-2 bg-white"
             />
           </div>

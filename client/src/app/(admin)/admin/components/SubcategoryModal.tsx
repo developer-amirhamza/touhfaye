@@ -14,6 +14,7 @@ interface Category {
 interface Subcategory {
     id: string;
     title: string;
+    titleBn?: string | null;
     slug: string;
     categoryId: string;
     createdAt: string;
@@ -36,15 +37,15 @@ const SubcategoryModal: React.FC<SubcategoryModalProps> = ({
     onClose,
     onSave,
 }) => {
-    const [formData, setFormData] = useState({ title: "", categoryId: "" });
+    const [formData, setFormData] = useState({ title: "", titleBn: "", categoryId: "" });
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
     useEffect(() => {
         if (subcategory) {
-            setFormData({ title: subcategory.title, categoryId: subcategory.categoryId });
+            setFormData({ title: subcategory.title, titleBn: subcategory.titleBn || "", categoryId: subcategory.categoryId });
         } else {
-            setFormData({ title: "", categoryId: defaultCategoryId || categories[0]?.id || "" });
+            setFormData({ title: "", titleBn: "", categoryId: defaultCategoryId || categories[0]?.id || "" });
         }
         setErrors({});
     }, [subcategory, defaultCategoryId, categories]);
@@ -81,7 +82,7 @@ const SubcategoryModal: React.FC<SubcategoryModalProps> = ({
             if (subcategory) {
                 const response = await Axios({
                     ...SummeryApi.updateSubcategory,
-                    data: { id: subcategory.id, title: formData.title },
+                    data: { id: subcategory.id, title: formData.title, titleBn: formData.titleBn },
                 });
                 if (response.data?.success) {
                     toast.success("Subcategory updated successfully!");
@@ -92,7 +93,7 @@ const SubcategoryModal: React.FC<SubcategoryModalProps> = ({
             } else {
                 const response = await Axios({
                     ...SummeryApi.createSubcategory,
-                    data: { title: formData.title, categoryId: formData.categoryId },
+                    data: { title: formData.title, titleBn: formData.titleBn, categoryId: formData.categoryId },
                 });
                 if (response.data?.success) {
                     toast.success("Subcategory created successfully!");
@@ -173,6 +174,21 @@ const SubcategoryModal: React.FC<SubcategoryModalProps> = ({
                             <p className="text-red-500 text-xs mt-1">{errors.title}</p>
                         )}
                         <p className="text-gray-500 text-xs mt-1">{formData.title.length}/50</p>
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Subcategory Name (বাংলা) <span className="text-gray-400 font-normal">optional</span>
+                        </label>
+                        <input
+                            type="text"
+                            name="titleBn"
+                            value={formData.titleBn}
+                            onChange={handleChange}
+                            maxLength={50}
+                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                            disabled={loading}
+                        />
                     </div>
 
                     {subcategory && (

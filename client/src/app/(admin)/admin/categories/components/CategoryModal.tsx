@@ -10,6 +10,7 @@ import ImageUploader from "../../components/ImageUploader";
 interface Category {
     id: string;
     title: string;
+    titleBn?: string | null;
     slug: string;
     image?: string | null;
     createdAt: string;
@@ -30,6 +31,7 @@ const CategoryModal: React.FC<CategoryModalProps> = ({
 }) => {
     const [formData, setFormData] = useState({
         title: "",
+        titleBn: "",
     });
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState<{ [key: string]: string }>({});
@@ -39,11 +41,13 @@ const CategoryModal: React.FC<CategoryModalProps> = ({
         if (category) {
             setFormData({
                 title: category.title,
+                titleBn: category.titleBn || "",
             });
             setImage(category.image ?? null);
         } else {
             setFormData({
                 title: "",
+                titleBn: "",
             });
             setImage(null);
         }
@@ -110,6 +114,7 @@ const CategoryModal: React.FC<CategoryModalProps> = ({
                     data: {
                         id: category.id,
                         title: formData.title,
+                        titleBn: formData.titleBn,
                         image,
                     },
                 });
@@ -126,6 +131,7 @@ const CategoryModal: React.FC<CategoryModalProps> = ({
                     ...SummeryApi.createCategory,
                     data: {
                         title: formData.title,
+                        titleBn: formData.titleBn,
                         image,
                     },
                 });
@@ -186,6 +192,20 @@ const CategoryModal: React.FC<CategoryModalProps> = ({
                         <p className="text-gray-500 text-xs mt-1">
                             {formData.title.length}/50
                         </p>
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Category Name (বাংলা) <span className="text-gray-400 font-normal">optional</span>
+                        </label>
+                        <input
+                            type="text"
+                            name="titleBn"
+                            value={formData.titleBn}
+                            onChange={handleChange}
+                            maxLength={50}
+                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                            disabled={loading}
+                        />
                     </div>
                     {/* Images */}
                     <div>

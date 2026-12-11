@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { optionalText } from '../utils/optionalText';
 import { errorHandler } from '../utils/errorHandler';
 import { prisma } from '../lib/prisma';
 
@@ -48,7 +49,7 @@ export const getAllFaqs = async (_req: Request, res: Response) => {
 
 export const createFaq = async (req: Request, res: Response) => {
   try {
-    const { question, answer, surface, blogId, productId, category, order, isActive } = req.body;
+    const { question, answer, surface, blogId, productId, category, order, isActive, questionBn, answerBn } = req.body;
     if (!question || !answer) return errorHandler(res, 400, 'Question and answer are required');
     const chosenSurface = surface && SURFACES.includes(surface) ? surface : 'FAQ_PAGE';
     if (chosenSurface === 'BLOG_POST' && !blogId) return errorHandler(res, 400, 'Choose a blog post for this surface');
@@ -58,6 +59,8 @@ export const createFaq = async (req: Request, res: Response) => {
       data: {
         question,
         answer,
+        questionBn: optionalText(questionBn) ?? null,
+        answerBn: optionalText(answerBn) ?? null,
         surface: chosenSurface,
         ...targetFieldsFor(chosenSurface, blogId, productId, category),
         order: order ?? 0,
@@ -72,7 +75,7 @@ export const createFaq = async (req: Request, res: Response) => {
 
 export const updateFaq = async (req: Request, res: Response) => {
   try {
-    const { id, question, answer, surface, blogId, productId, category, order, isActive } = req.body;
+    const { id, question, answer, surface, blogId, productId, category, order, isActive, questionBn, answerBn } = req.body;
     if (!id) return errorHandler(res, 400, 'FAQ ID is required');
     const existing = await prisma.faq.findUnique({ where: { id } });
     if (!existing) return errorHandler(res, 404, 'FAQ not found');
@@ -80,6 +83,8 @@ export const updateFaq = async (req: Request, res: Response) => {
     const data: any = {};
     if (question !== undefined) data.question = question;
     if (answer !== undefined) data.answer = answer;
+    if (questionBn !== undefined) data.questionBn = optionalText(questionBn);
+    if (answerBn !== undefined) data.answerBn = optionalText(answerBn);
     if (order !== undefined) data.order = order;
     if (isActive !== undefined) data.isActive = isActive;
 
