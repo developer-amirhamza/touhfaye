@@ -76,7 +76,7 @@ const AdminDashboard = () => {
                 setLoading(true)
                 const [ordersRes, productsRes, usersRes, reviewsRes] = await Promise.allSettled([
                     Axios({ ...SummeryApi.fetchAllOrdersByAdmin }),
-                    Axios({ ...SummeryApi.fetchProducts }),
+                    Axios({ ...SummeryApi.fetchProductsAdmin }),
                     Axios({ ...SummeryApi.getAllUser }),
                     Axios({ ...SummeryApi.getAllReviews }),
                 ])

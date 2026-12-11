@@ -103,7 +103,7 @@ const ProductEditPage = () => {
       try {
         setFetchingProduct(true);
         const response = await Axios({
-          ...SummeryApi.fetchProductDetails,
+          ...SummeryApi.fetchProductDetailsAdmin,
           data: { id: productId },
         });
         if (response.data?.success) {

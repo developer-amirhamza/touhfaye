@@ -34,11 +34,12 @@ const AdminProductsPage = () => {
   const [loading, setLoading] = useState(true);
   const [deleteLoading, setDeleteLoading] = useState<string | null>(null);
   const [duplicateLoading, setDuplicateLoading] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
 
   const fetchProducts = async () => {
     try {
       setLoading(true);
-      const response = await Axios({ ...SummeryApi.fetchProducts });
+      const response = await Axios({ ...SummeryApi.fetchProductsAdmin });
       if (response.data?.success) {
         setProducts(response.data?.data || []);
       } else {
@@ -152,6 +153,17 @@ const AdminProductsPage = () => {
     return <div className="container mx-auto p-4">Loading products...</div>;
   }
 
+  const activeCount = products.filter(p => p.isActive).length;
+  const inactiveCount = products.length - activeCount;
+  const visibleProducts = statusFilter === 'all'
+    ? products
+    : products.filter(p => (statusFilter === 'active' ? p.isActive : !p.isActive));
+  const filterTabs = [
+    { key: 'all' as const, label: 'All', count: products.length },
+    { key: 'active' as const, label: 'Active', count: activeCount },
+    { key: 'inactive' as const, label: 'Inactive', count: inactiveCount },
+  ];
+
   return (
     <div className="container mx-auto  p-4  ">
       <div className="flex justify-between my-5 items-center mb-6">
@@ -164,8 +176,25 @@ const AdminProductsPage = () => {
         </Link>
       </div>
 
-      {products.length > 1 && (
-        <p className="text-xs text-gray-500 mb-2">Drag rows by the handle to change the order products appear in on the storefront.</p>
+      <div className="flex flex-wrap gap-2 mb-3">
+        {filterTabs.map(tab => (
+          <button
+            key={tab.key}
+            type="button"
+            onClick={() => setStatusFilter(tab.key)}
+            className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-colors cursor-pointer ${
+              statusFilter === tab.key
+                ? 'bg-gray-900 text-white border-gray-900'
+                : 'bg-white text-gray-700 border-gray-300 hover:border-gray-500'
+            }`}
+          >
+            {tab.label} <span className="opacity-70">({tab.count})</span>
+          </button>
+        ))}
+      </div>
+
+      {visibleProducts.length > 1 && (
+        <p className="text-xs text-gray-500 mb-2">Drag rows by the handle to change the order products appear in on the storefront. Inactive products are hidden from customers.</p>
       )}
 
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
@@ -198,15 +227,15 @@ const AdminProductsPage = () => {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {products.length === 0 ? (
+              {visibleProducts.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-6 py-4 text-center text-gray-500">
-                    No products found.
+                    {statusFilter === 'inactive' ? 'No inactive products.' : statusFilter === 'active' ? 'No active products.' : 'No products found.'}
                   </td>
                 </tr>
               ) : (
-                <SortableContext items={products.map(p => p.id)} strategy={verticalListSortingStrategy}>
-                  {products.map((product) => (
+                <SortableContext items={visibleProducts.map(p => p.id)} strategy={verticalListSortingStrategy}>
+                  {visibleProducts.map((product) => (
                     <SortableProductRow
                       key={product.id}
                       product={product}
@@ -249,7 +278,7 @@ const SortableProductRow: React.FC<SortableProductRowProps> = ({
   };
 
   return (
-    <tr ref={setNodeRef} style={style} className="hover:bg-gray-50 bg-white">
+    <tr ref={setNodeRef} style={style} className={`hover:bg-gray-50 ${product.isActive ? 'bg-white' : 'bg-gray-50 text-gray-500'}`}>
       <td className="px-3 py-4">
         <button
           type="button"
@@ -265,13 +294,18 @@ const SortableProductRow: React.FC<SortableProductRowProps> = ({
         <img
           src={product.images?.[0] || '/placeholder.png'}
           alt={product.title}
-          className="w-10 h-10 object-cover rounded"
+          className={`w-10 h-10 object-cover rounded ${product.isActive ? '' : 'opacity-50 grayscale'}`}
         />
       </td>
-      <td className="px-6 py-4 whitespace-nowrap font-medium line-clamp-1 max-w-30 text-gray-900">
-        {product.title}
+      <td className={`px-6 py-4 font-medium min-w-48 max-w-xs ${product.isActive ? 'text-gray-900' : 'text-gray-500'}`}>
+        <span className="line-clamp-2">{product.title}</span>
+        {!product.isActive && (
+          <span className="mt-1 inline-block px-1.5 py-0.5 rounded text-[10px] font-medium bg-gray-200 text-gray-700">
+            Hidden from store
+          </span>
+        )}
         {product.collectionTag && (
-          <span className="ml-2 inline-block px-1.5 py-0.5 rounded text-[10px] font-medium bg-indigo-100 text-indigo-800 align-middle">
+          <span className="mt-1 ml-1 inline-block px-1.5 py-0.5 rounded text-[10px] font-medium bg-indigo-100 text-indigo-800">
             {collectionTagLabel(product.collectionTag)}
           </span>
         )}
@@ -285,6 +319,7 @@ const SortableProductRow: React.FC<SortableProductRowProps> = ({
       <td className="px-6 py-4 whitespace-nowrap">
         <button
           onClick={() => onToggleActive(product)}
+          title={product.isActive ? 'Click to hide from the store' : 'Click to show in the store'}
           className={`px-2 py-1 rounded text-xs font-medium cursor-pointer ${
             product.isActive
               ? 'bg-green-100 text-green-800 hover:bg-green-200'

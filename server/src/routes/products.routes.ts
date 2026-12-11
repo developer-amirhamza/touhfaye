@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createProduct, deleteProduct, duplicateProduct, getAllProductDetails, getProductDetails, getProductsByCategory, getProductsBySubcategory, reorderProducts, searchProducts, updateProduct } from "../controllers/products.controllers";
+import { createProduct, deleteProduct, duplicateProduct, getAllProductDetails, getAllProductsAdmin, getProductDetails, getProductDetailsAdmin, getProductsByCategory, getProductsBySubcategory, reorderProducts, searchProducts, updateProduct } from "../controllers/products.controllers";
 import { auth, optionalAuth } from "../middlewares/auth";
 import { admin } from "../middlewares/admin";
 
@@ -15,6 +15,8 @@ router.post("/by-category", optionalAuth, getProductsByCategory);
 router.post("/by-subcategory", optionalAuth, getProductsBySubcategory);
 
 // Admin only
+router.get("/admin/all", auth, admin, getAllProductsAdmin);
+router.post("/admin/get-details", auth, admin, getProductDetailsAdmin);
 router.post("/create", auth, admin, createProduct);
 router.put("/update", auth, admin, updateProduct);
 router.delete("/delete", auth, admin, deleteProduct);

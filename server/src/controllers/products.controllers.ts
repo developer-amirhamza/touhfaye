@@ -351,7 +351,9 @@ export const duplicateProduct = async (req: Request, res: Response) => {
     }
 };
 
-export const getProductDetails = async (req: AuthRequest, res: Response) => {
+// The storefront only ever sees active products; the admin panel also needs
+// inactive ones so they can be opened, edited and re-activated.
+const productDetailsHandler = (includeInactive: boolean) => async (req: AuthRequest, res: Response) => {
     try {
         // ✅ Extract id from req.query (not req.params, not req.query alone)
         const { id } = req.body;
@@ -363,7 +365,7 @@ export const getProductDetails = async (req: AuthRequest, res: Response) => {
         }
 
         const existingProduct = await prisma.product.findFirst({
-            where: { id, isActive: true, deletedAt: null },
+            where: { id, deletedAt: null, ...(includeInactive ? {} : { isActive: true }) },
             include: { category: true, subcategory: true },
         });
 
@@ -378,6 +380,9 @@ export const getProductDetails = async (req: AuthRequest, res: Response) => {
         return errorHandler(res, 500, error.message || "Internal server error", true);
     }
 };
+
+export const getProductDetails = productDetailsHandler(false);
+export const getProductDetailsAdmin = productDetailsHandler(true);
 
 
 export const getProductsBySubcategory = async (req: AuthRequest, res: Response) => {
@@ -407,6 +412,20 @@ export const getAllProductDetails = async (req: AuthRequest, res: Response) => {
         if (!allProducts) return errorHandler(res, 404, "Products not found!");
         const withPrices = attachDisplayPrices(allProducts);
         return errorHandler(res, 200, "The product got successfully!", false, withPrices);
+    } catch (error: any) {
+        return errorHandler(res, 500, error.message || "Internal server error!", true);
+    }
+};
+
+// Admin product list: every product that hasn't been deleted, active or not.
+export const getAllProductsAdmin = async (req: AuthRequest, res: Response) => {
+    try {
+        const allProducts = await prisma.product.findMany({
+            where: { deletedAt: null },
+            include: { category: { select: { id: true, title: true } } },
+            orderBy: [{ position: "asc" }, { createdAt: "desc" }],
+        });
+        return errorHandler(res, 200, "Products fetched successfully", false, attachDisplayPrices(allProducts));
     } catch (error: any) {
         return errorHandler(res, 500, error.message || "Internal server error!", true);
     }

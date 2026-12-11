@@ -75,6 +75,15 @@ export const SummeryApi = {
         url: "/api/products/get-details",
         method: "post"
     },
+    // Admin-only: include inactive products (the storefront endpoints hide them).
+    fetchProductsAdmin: {
+        url: "/api/products/admin/all",
+        method: "get"
+    },
+    fetchProductDetailsAdmin: {
+        url: "/api/products/admin/get-details",
+        method: "post"
+    },
     addProduct: {
         url: "/api/products/create",
         method: "post"
