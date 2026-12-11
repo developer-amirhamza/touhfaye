@@ -1,10 +1,13 @@
 "use client";
 import { useState } from "react";
+import { useTranslation } from "@/i18n/useTranslation";
 
 export interface FaqItem {
   id: string;
   question: string;
   answer: string;
+  questionBn?: string | null;
+  answerBn?: string | null;
   category?: string | null;
 }
 
@@ -14,6 +17,7 @@ export interface FaqItem {
 // results for free.
 export default function FaqAccordion({ faqs }: { faqs: FaqItem[] }) {
   const [openId, setOpenId] = useState<string | null>(null);
+  const { localized } = useTranslation();
 
   if (faqs.length === 0) return null;
 
@@ -22,10 +26,10 @@ export default function FaqAccordion({ faqs }: { faqs: FaqItem[] }) {
     "@type": "FAQPage",
     mainEntity: faqs.map((faq) => ({
       "@type": "Question",
-      name: faq.question,
+      name: localized(faq, "question"),
       acceptedAnswer: {
         "@type": "Answer",
-        text: faq.answer,
+        text: localized(faq, "answer"),
       },
     })),
   };
@@ -46,11 +50,11 @@ export default function FaqAccordion({ faqs }: { faqs: FaqItem[] }) {
               aria-expanded={open}
               className="w-full flex items-center justify-between gap-4 text-left px-5 py-4 font-medium text-text-hover"
             >
-              {faq.question}
+              {localized(faq, "question")}
               <span className={`shrink-0 text-secondary transition-transform ${open ? "rotate-45" : ""}`}>+</span>
             </button>
             {open && (
-              <div className="px-5 pb-4 text-sm text-text leading-relaxed">{faq.answer}</div>
+              <div className="px-5 pb-4 text-sm text-text leading-relaxed">{localized(faq, "answer")}</div>
             )}
           </div>
         );

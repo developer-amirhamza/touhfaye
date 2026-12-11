@@ -6,7 +6,7 @@ import { RootState } from '@/redux/store';
 import { useTranslation } from '@/i18n/useTranslation';
 
 const CategoryCircles = () => {
-    const { t } = useTranslation();
+    const { t, localized } = useTranslation();
     const { categories } = useSelector((state: RootState) => state.categorySlice);
 
     if (categories.length === 0) return null;
@@ -32,7 +32,7 @@ const CategoryCircles = () => {
                                 style={cat.image ? { backgroundImage: `url(${cat.image})` } : undefined}
                             />
                         </div>
-                        <div className="font-secondary text-lg text-title mt-4">{cat.title}</div>
+                        <div className="font-secondary text-lg text-title mt-4">{localized(cat, 'title')}</div>
                         <div className="text-[12px] text-accent font-light mt-1.5">
                             {cat.products?.length ?? 0} {t('home.productsSuffix')}
                         </div>

@@ -63,9 +63,9 @@ const ProductCard: React.FC<Type> = ({ data }) => {
 
             {/* Content */}
             <div className="flex flex-col p-4 gap-0.5">
-                {data?.absorbency && (
+                {localized(data, 'absorbency') && (
                     <span className="self-start bg-primary text-secondary text-[11px] font-semibold rounded-full px-2.5 py-1 mb-1">
-                        {data.absorbency}
+                        {localized(data, 'absorbency')}
                     </span>
                 )}
                 <h3 className="text-[14px] font-semibold text-secondary leading-snug line-clamp-1">
@@ -91,8 +91,8 @@ const ProductCard: React.FC<Type> = ({ data }) => {
                                 {DisplayPriceInBdt(Number(data?.price ?? 0))}
                             </span>
                         )} */}
-                        {data?.pack && (
-                            <span className="text-[11px] text-gray-400">{data.pack}</span>
+                        {localized(data, 'pack') && (
+                            <span className="text-[11px] text-gray-400">{localized(data, 'pack')}</span>
                         )}
                     </div>
                     <AddToCartButton data={data} />

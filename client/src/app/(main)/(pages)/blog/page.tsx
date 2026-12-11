@@ -31,7 +31,7 @@ const BlogPage = () => {
 };
 
 const BlogPageContent = () => {
-  const { t, formatDate: fmt } = useTranslation();
+  const { t, formatDate: fmt, localized } = useTranslation();
   const formatDate = (blog: Blog) => (blog.publishedAt ? fmt(blog.publishedAt, { month: 'long' }) : '');
   const readLabel = (blog: Blog) => `${blog.readTime ?? 5} ${t('blog.minRead')}`;
   const router = useRouter();
@@ -92,7 +92,7 @@ const BlogPageContent = () => {
   const CardImage = ({ blog }: { blog: Blog }) => (
     <div className="relative bg-primary overflow-hidden" style={{ aspectRatio: '16/10' }}>
       {blog.featuredImage ? (
-        <img src={blog.featuredImage} alt={blog.title} className="absolute inset-0 w-full h-full object-cover" />
+        <img src={blog.featuredImage} alt={localized(blog, 'title')} className="absolute inset-0 w-full h-full object-cover" />
       ) : (
         <div className="absolute inset-0 flex items-center justify-center text-title/20 text-4xl font-secondary">
           {blog.title[0]}
@@ -165,11 +165,11 @@ const BlogPageContent = () => {
                   <span className="text-[#AEA795] tracking-[.08em]">{formatDate(lead)}</span>
                 </div>
                 <h2 className="font-secondary text-2xl md:text-[32px] leading-[1.18] text-title mt-4">
-                  {lead.title}
+                  {localized(lead, 'title')}
                 </h2>
-                {lead.excerpt && (
+                {localized(lead, 'excerpt') && (
                   <p className="text-[14.5px] leading-[1.75] text-foreground font-light mt-3.5 max-w-[44ch]">
-                    {lead.excerpt}
+                    {localized(lead, 'excerpt')}
                   </p>
                 )}
                 <div className="flex items-center gap-4 mt-5.5">
@@ -197,11 +197,11 @@ const BlogPageContent = () => {
                         <span className="text-[#AEA795] tracking-[.08em]">{formatDate(blog)}</span>
                       </div>
                       <div className="font-secondary text-lg leading-snug text-title line-clamp-2">
-                        {blog.title}
+                        {localized(blog, 'title')}
                       </div>
-                      {blog.excerpt && (
+                      {localized(blog, 'excerpt') && (
                         <p className="text-[13px] leading-[1.7] text-foreground font-light line-clamp-2">
-                          {blog.excerpt}
+                          {localized(blog, 'excerpt')}
                         </p>
                       )}
                       <div className="flex justify-between items-baseline gap-3 mt-auto pt-2.5">

@@ -10,25 +10,30 @@ interface Testimonial {
     role?: string;
     location?: string;
     quote: string;
+    quoteBn?: string | null;
+    locationBn?: string | null;
     rating: number;
 }
 
 // Values below are lifted 1:1 from the design mock's testimonials section
 // (colours, sizes, spacing) rather than the site's usual design tokens,
 // since none of the tokens land on exactly the same hex the mock uses here.
-const TestimonialCard = ({ t }: { t: Testimonial }) => (
+const TestimonialCard = ({ t }: { t: Testimonial }) => {
+    const { localized } = useTranslation();
+    const location = localized(t, "location");
+    return (
     <div className="bg-background border border-primary-hover pt-7.5 px-7 pb-6.5 flex flex-col items-center text-center h-full">
         <div className="text-[15px] tracking-[.12em]" style={{ color: "#D2A93F" }}>
             {"★".repeat(Math.max(0, Math.min(5, t.rating || 5)))}
         </div>
         <p className="text-[14.5px] leading-[1.8] text-paragraph font-light mt-4.5">
-            &ldquo;{t.quote}&rdquo;
+            &ldquo;{localized(t, "quote")}&rdquo;
         </p>
         <div className="flex items-center gap-3.5 mt-auto pt-6.5">
             <div className="text-right">
                 <p className="text-[13.5px] text-title">— {t.name}</p>
-                {t.location && (
-                    <p className="text-[11.5px] text-accent mt-0.75 font-light">{t.location}</p>
+                {location && (
+                    <p className="text-[11.5px] text-accent mt-0.75 font-light">{location}</p>
                 )}
             </div>
             <div
@@ -39,7 +44,8 @@ const TestimonialCard = ({ t }: { t: Testimonial }) => (
             </div>
         </div>
     </div>
-);
+    );
+};
 
 const TestimonialsSection = () => {
     const { t } = useTranslation();

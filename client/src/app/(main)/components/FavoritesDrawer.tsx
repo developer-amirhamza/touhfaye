@@ -89,7 +89,7 @@ const FavoritesDrawer: React.FC<Props> = ({ close }) => {
                                         <Link href={url} onClick={close} className="font-secondary text-[15px] text-title leading-snug line-clamp-2">
                                             {localized(item, 'title')}
                                         </Link>
-                                        {item.pack && <div className="text-[12px] text-accent font-light mt-1">{item.pack}</div>}
+                                        {item.pack && <div className="text-[12px] text-accent font-light mt-1">{localized(item, 'pack')}</div>}
                                         <div className="flex items-center justify-between gap-2.5 mt-2.5">
                                             <span className="text-[13.5px] text-title">{DisplayPriceInBdt(item.price)}</span>
                                             <button onClick={() => addOne(item.id)} className="text-[10.5px] tracking-[.16em] text-title border-b border-title pb-0.5">

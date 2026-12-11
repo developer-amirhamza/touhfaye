@@ -45,11 +45,14 @@ const SECTIONS = [
 
 // Real, data-driven stand-in for the mock's "N sizes/colours available" line
 // — never invented copy, unlike the mock's fixed demo text.
-const variantLine = (p: any): string | null => {
-    if (p.sizes?.length > 0) return `${p.sizes.length} ${p.sizes.length === 1 ? 'size' : 'sizes'} available`;
-    if (p.colors?.length > 0) return `${p.colors.length} ${p.colors.length === 1 ? 'colour' : 'colours'} available`;
-    if (p.pack) return p.pack;
-    return null;
+const variantLine = (
+    p: any,
+    t: ReturnType<typeof useTranslation>['t'],
+    localized: ReturnType<typeof useTranslation>['localized'],
+): string | null => {
+    if (p.sizes?.length > 0) return `${p.sizes.length} ${t(p.sizes.length === 1 ? 'shop.sizeAvailable' : 'shop.sizesAvailable')}`;
+    if (p.colors?.length > 0) return `${p.colors.length} ${t(p.colors.length === 1 ? 'shop.colourAvailable' : 'shop.coloursAvailable')}`;
+    return localized(p, 'pack') || null;
 };
 
 interface FeaturedCollectionsProps {
@@ -102,7 +105,7 @@ const FeaturedCollections: React.FC<FeaturedCollectionsProps> = ({ tags }) => {
                                     const url = `/product/${validURLConvert(p.title)}_${p.id}`;
                                     const finalPrice = getDisplayPrice(p);
                                     const hasDiscount = Number(p?.discount ?? 0) > 0;
-                                    const variant = variantLine(p);
+                                    const variant = variantLine(p, t, localized);
                                     return (
                                         <div key={p.id} className="flex flex-col items-center text-center bg-white shadow-[0_1px_2px_rgba(18,40,28,.06),0_8px_24px_rgba(18,40,28,.08)] hover:shadow-[0_2px_4px_rgba(18,40,28,.08),0_16px_36px_rgba(18,40,28,.14)] hover:-translate-y-0.5 transition-all pb-5">
                                             <div className="relative w-full aspect-square bg-primary overflow-hidden">

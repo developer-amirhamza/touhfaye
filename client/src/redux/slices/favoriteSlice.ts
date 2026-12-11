@@ -15,6 +15,7 @@ export interface FavoriteItem {
     price: number;
     image?: string;
     pack?: string | null;
+    packBn?: string | null;
 }
 
 interface FavoriteState {

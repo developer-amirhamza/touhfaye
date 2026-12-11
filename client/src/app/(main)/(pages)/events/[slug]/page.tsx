@@ -36,7 +36,7 @@ interface EventDetail {
 }
 
 const EventDetailPage = () => {
-  const { t, formatDate } = useTranslation();
+  const { t, formatDate, localized } = useTranslation();
   const params = useParams();
   const slug = params.slug as string;
   const [event, setEvent] = useState<EventDetail>();
@@ -131,16 +131,16 @@ const EventDetailPage = () => {
         <div className="flex gap-3.5 justify-center items-center text-[10px] tracking-[.18em] text-accent flex-wrap">
           {event.category && <span>{event.category}</span>}
           {event.category && (event.location || date) && <span className="text-[#DCCFB6]">·</span>}
-          {event.location && <span className="text-[#AEA795] tracking-[.08em]">{event.location}</span>}
-          {event.location && date && <span className="text-[#DCCFB6]">·</span>}
+          {localized(event, 'location') && <span className="text-[#AEA795] tracking-[.08em]">{localized(event, 'location')}</span>}
+          {localized(event, 'location') && date && <span className="text-[#DCCFB6]">·</span>}
           {date && <span className="text-[#AEA795] tracking-[.08em]">{date}</span>}
         </div>
         <h1 className="font-secondary text-3xl sm:text-4xl md:text-[44px] leading-[1.14] text-title mt-5">
-          {event.title}
+          {localized(event, 'title')}
         </h1>
-        {event.excerpt && (
+        {localized(event, 'excerpt') && (
           <p className="font-serif italic font-medium text-[21px] leading-[1.55] text-foreground mt-4.5 max-w-[34ch] mx-auto">
-            {event.excerpt}
+            {localized(event, 'excerpt')}
           </p>
         )}
       </section>
@@ -149,7 +149,7 @@ const EventDetailPage = () => {
       {event.coverImage && (
         <section className="max-w-[1000px] mx-auto px-5 sm:px-7 pt-9">
           <div className="relative bg-primary overflow-hidden" style={{ aspectRatio: '16/9' }}>
-            <img src={event.coverImage} alt={event.title} className="w-full h-full object-cover" />
+            <img src={event.coverImage} alt={localized(event, 'title')} className="w-full h-full object-cover" />
           </div>
         </section>
       )}
@@ -158,7 +158,7 @@ const EventDetailPage = () => {
       <section className="max-w-[700px] mx-auto px-5 sm:px-7 pt-10">
         <div
           className="text-[#3F3A30] font-light text-[16.5px] leading-[1.85] [&>*+*]:mt-5.5 [&_a]:text-title [&_a]:no-underline [&_a:hover]:underline [&_h2]:font-secondary [&_h2]:text-title [&_h2]:text-2xl [&_h2]:font-normal [&_h3]:font-secondary [&_h3]:text-title [&_h3]:text-xl [&_h3]:font-normal"
-          dangerouslySetInnerHTML={{ __html: event.description }}
+          dangerouslySetInnerHTML={{ __html: localized(event, 'description') }}
         />
 
         <div className="border-t border-primary-hover mt-7 pt-5.5 flex justify-between items-center gap-4.5 flex-wrap">
@@ -183,7 +183,7 @@ const EventDetailPage = () => {
               {designImages.map((src, i) => (
                 <div key={src + i} className="bg-white shadow-[0_1px_2px_rgba(18,40,28,0.06),0_8px_24px_rgba(18,40,28,0.08)]">
                   <div className="relative bg-primary overflow-hidden" style={{ aspectRatio: '4/5' }}>
-                    <img src={src} alt={`${event.title} design ${i + 1}`} className="w-full h-full object-cover" />
+                    <img src={src} alt={`${localized(event, 'title')} design ${i + 1}`} className="w-full h-full object-cover" />
                   </div>
                 </div>
               ))}
@@ -225,7 +225,7 @@ const EventDetailPage = () => {
                   className="relative bg-primary overflow-hidden"
                   style={{ aspectRatio: i % 3 === 0 ? '4/5' : '1/1' }}
                 >
-                  <img src={src} alt={`${event.title} photo ${i + 1}`} className="w-full h-full object-cover" />
+                  <img src={src} alt={`${localized(event, 'title')} photo ${i + 1}`} className="w-full h-full object-cover" />
                 </div>
               ))}
             </div>
@@ -242,15 +242,15 @@ const EventDetailPage = () => {
           >
             <div className="relative bg-secondary-hover overflow-hidden" style={{ aspectRatio: '4/3' }}>
               {nextEvent.coverImage && (
-                <img src={nextEvent.coverImage} alt={nextEvent.title} className="w-full h-full object-cover" />
+                <img src={nextEvent.coverImage} alt={localized(nextEvent, 'title')} className="w-full h-full object-cover" />
               )}
             </div>
             <div>
               <div className="text-[10px] tracking-[.2em] text-[#9FA890]">{t('events.nextEvent')}</div>
-              <div className="font-secondary text-2xl leading-[1.25] text-[#F3E9D2] mt-3">{nextEvent.title}</div>
-              {nextEvent.excerpt && (
+              <div className="font-secondary text-2xl leading-[1.25] text-[#F3E9D2] mt-3">{localized(nextEvent, 'title')}</div>
+              {localized(nextEvent, 'excerpt') && (
                 <div className="text-[13px] leading-[1.7] text-[#9FA890] font-light mt-2.5 max-w-[46ch]">
-                  {nextEvent.excerpt}
+                  {localized(nextEvent, 'excerpt')}
                 </div>
               )}
               <span className="inline-block text-[10.5px] tracking-[.18em] text-accent-light mt-4">{t('events.view')}</span>
@@ -271,11 +271,11 @@ const EventDetailPage = () => {
                 className="border border-primary-hover bg-background flex flex-col hover:border-[#BDB29A] transition-colors"
               >
                 <div className="relative bg-primary overflow-hidden" style={{ aspectRatio: '16/10' }}>
-                  {e.coverImage && <img src={e.coverImage} alt={e.title} className="w-full h-full object-cover" />}
+                  {e.coverImage && <img src={e.coverImage} alt={localized(e, 'title')} className="w-full h-full object-cover" />}
                 </div>
                 <div className="p-5 flex flex-col gap-2 flex-1">
                   {e.category && <div className="text-[10px] tracking-[.18em] text-accent">{e.category}</div>}
-                  <div className="font-secondary text-lg leading-snug text-title">{e.title}</div>
+                  <div className="font-secondary text-lg leading-snug text-title">{localized(e, 'title')}</div>
                   <span className="text-[10.5px] tracking-[.18em] text-title mt-auto pt-2">{t('events.view')}</span>
                 </div>
               </Link>

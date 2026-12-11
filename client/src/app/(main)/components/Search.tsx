@@ -14,6 +14,7 @@ interface SearchHit {
     title: string;
     titleBn?: string | null;
     sub: string;
+    subBn?: string | null;
     href: string;
 }
 
@@ -21,7 +22,9 @@ interface BlogSummary {
     id: string;
     slug: string;
     title: string;
+    titleBn?: string | null;
     excerpt?: string;
+    excerptBn?: string | null;
     category?: string;
 }
 
@@ -90,13 +93,15 @@ const Search = () => {
 
                 const lowerTerm = term.toLowerCase();
                 const blogHits: SearchHit[] = (blogs as BlogSummary[])
-                    .filter((b) => b.title.toLowerCase().includes(lowerTerm) || b.excerpt?.toLowerCase().includes(lowerTerm))
+                    .filter((b) => [b.title, b.excerpt, b.titleBn, b.excerptBn].some((v) => v?.toLowerCase().includes(lowerTerm)))
                     .slice(0, 4)
                     .map((b) => ({
                         id: b.id,
                         kind: b.category || 'Blog',
                         title: b.title,
+                        titleBn: b.titleBn,
                         sub: b.excerpt || '',
+                        subBn: b.excerptBn,
                         href: `/blog/${b.slug}`,
                     }));
 
@@ -186,7 +191,7 @@ const Search = () => {
                                                 </span>
                                                 <span className="flex-1 min-w-0">
                                                     <span className="block text-lg font-semibold text-text-hover truncate">{localized(h, 'title')}</span>
-                                                    {h.sub && <span className="block text-sm text-text truncate">{h.sub}</span>}
+                                                    {localized(h, 'sub') && <span className="block text-sm text-text truncate">{localized(h, 'sub')}</span>}
                                                 </span>
                                                 <span className="text-secondary text-xl shrink-0">→</span>
                                             </button>

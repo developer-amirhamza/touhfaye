@@ -209,7 +209,7 @@ const ProductsContent = () => {
                                     className={`text-left text-[13.5px] flex items-center gap-2.5 py-1 ${on ? 'text-title font-medium' : 'text-foreground font-light'}`}
                                 >
                                     <span className={`w-3 h-3 border border-accent flex-none ${on ? 'bg-accent' : ''}`} />
-                                    {sub.title}
+                                    {localized(sub, 'title')}
                                     <span className="ml-auto text-accent text-[11px]">{sub.products?.length ?? ''}</span>
                                 </button>
                             );
@@ -335,7 +335,7 @@ const ProductsContent = () => {
                             onClick={() => updateFilters({ category: cat.id, subcategory: undefined })}
                             className={`px-4.5 py-2 text-[12px] tracking-[.05em] border transition-colors ${on ? 'bg-secondary text-background border-secondary' : 'bg-transparent text-paragraph border-primary-hover hover:border-secondary'}`}
                         >
-                            {cat.title}
+                            {localized(cat, 'title')}
                         </button>
                     );
                 })}
@@ -416,7 +416,7 @@ const ProductsContent = () => {
                                     const hasDiscount = discount > 0;
                                     const sub = product.sizes && product.sizes.length > 0
                                         ? (product.sizes.length > 1 ? `${product.sizes.length} ${translate('shop.sizesAvailable')}` : product.sizes[0])
-                                        : (product.pack || product.absorbency || product.category?.title || '');
+                                        : (localized(product, 'pack') || localized(product, 'absorbency') || localized(product.category, 'title'));
                                     return (
                                         <div
                                             key={product.id}

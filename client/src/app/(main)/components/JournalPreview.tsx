@@ -15,7 +15,7 @@ interface Blog {
 }
 
 const JournalPreview = () => {
-    const { t } = useTranslation();
+    const { t, localized } = useTranslation();
     const [posts, setPosts] = useState<Blog[]>([]);
 
     useEffect(() => {
@@ -48,15 +48,15 @@ const JournalPreview = () => {
                     >
                         <div className="aspect-[16/10] bg-primary">
                             {b.featuredImage && (
-                                <img src={b.featuredImage} alt={b.title} className="w-full h-full object-cover" />
+                                <img src={b.featuredImage} alt={localized(b, 'title')} className="w-full h-full object-cover" />
                             )}
                         </div>
                         <div className="p-5 flex flex-col gap-2.5 flex-1">
                             {b.category && (
                                 <span className="text-[10px] tracking-[.18em] text-accent">{b.category.toUpperCase()}</span>
                             )}
-                            <div className="font-secondary text-lg leading-snug text-title">{b.title}</div>
-                            {b.excerpt && <p className="text-[13px] leading-relaxed text-foreground font-light line-clamp-2">{b.excerpt}</p>}
+                            <div className="font-secondary text-lg leading-snug text-title">{localized(b, 'title')}</div>
+                            {localized(b, 'excerpt') && <p className="text-[13px] leading-relaxed text-foreground font-light line-clamp-2">{localized(b, 'excerpt')}</p>}
                             <span className="text-[10.5px] tracking-[.18em] text-secondary mt-auto pt-2">{t('home.journal.read')}</span>
                         </div>
                     </Link>

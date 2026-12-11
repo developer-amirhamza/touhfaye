@@ -5,6 +5,7 @@ import { AppDispatch, RootState } from "@/redux/store";
 import { hydrateLanguage, loadLanguageFromStorage, setLanguage as setLanguageAction } from "@/redux/slices/languageSlice";
 import { LanguageCode } from "./languages";
 import { TRANSLATIONS, TranslationKey } from "./translations";
+import { toDialect } from "./dialect";
 
 // Single reusable entry point for translated text anywhere in the app:
 //   const { t, language, setLanguage } = useTranslation();
@@ -45,15 +46,17 @@ export const useTranslation = () => {
         [locale]
     );
 
-    // Admin-authored text (product name/description, order item names) has an
-    // optional Bangla twin stored as `<field>Bn`. Every non-English language
-    // shows it when present, otherwise falls back to the English field.
+    // Admin-authored text (product, blog, FAQ, category…) has an optional
+    // Bangla twin stored as `<field>Bn`. Every non-English language shows it
+    // when present — regional dialects get it converted on the fly with the
+    // same word rules as the dialect UI dictionaries — otherwise the English
+    // field is shown as-is.
     const localized = useCallback(
         (obj: any, field: string): string => {
             if (!obj) return "";
             if (language !== "en") {
                 const bn = obj[`${field}Bn`];
-                if (typeof bn === "string" && bn.trim()) return bn;
+                if (typeof bn === "string" && bn.trim()) return toDialect(bn, language);
             }
             return obj[field] ?? "";
         },
@@ -63,7 +66,7 @@ export const useTranslation = () => {
     const localizedList = useCallback(
         (obj: any, field: string): string[] => {
             const bn = obj?.[`${field}Bn`];
-            if (language !== "en" && Array.isArray(bn) && bn.length > 0) return bn;
+            if (language !== "en" && Array.isArray(bn) && bn.length > 0) return bn.map((v: string) => toDialect(v, language));
             return Array.isArray(obj?.[field]) ? obj[field] : [];
         },
         [language]

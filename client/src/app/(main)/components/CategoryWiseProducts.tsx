@@ -12,7 +12,7 @@ import Link from 'next/link';
 import { useTranslation } from '@/i18n/useTranslation';
 
 const CategoryWiseProductDisplay: React.FC = () => {
-    const { t } = useTranslation();
+    const { t, localized } = useTranslation();
     const [products, setProducts] = useState<any[]>([]);
     const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
@@ -42,7 +42,7 @@ const CategoryWiseProductDisplay: React.FC = () => {
 
     const visible = products.slice(0, 8);
     const activeLabel = activeCategoryId
-        ? categories.find(c => c.id === activeCategoryId)?.title ?? t('home.ourCollection')
+        ? localized(categories.find(c => c.id === activeCategoryId), 'title') || t('home.ourCollection')
         : t('home.ourCollection');
 
 
@@ -102,7 +102,7 @@ const CategoryWiseProductDisplay: React.FC = () => {
                                         transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                                     />
                                 )}
-                                <span className="relative z-10">{cat.title}</span>
+                                <span className="relative z-10">{localized(cat, 'title')}</span>
                             </motion.button>
                         ))}
                     </div>

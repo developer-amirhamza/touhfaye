@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 import { useTranslation } from '@/i18n/useTranslation';
 
 interface Props {
-    product: { id: string; title: string; titleBn?: string | null; price: number; images?: string[]; pack?: string | null };
+    product: { id: string; title: string; titleBn?: string | null; price: number; images?: string[]; pack?: string | null; packBn?: string | null };
     className?: string;
     size?: number;
 }
@@ -30,6 +30,7 @@ const FavoriteButton: React.FC<Props> = ({ product, className = '', size = 17 })
             price: product.price,
             image: product.images?.[0],
             pack: product.pack,
+            packBn: product.packBn,
         };
         dispatch(toggleFavorite(item));
         toast.success(active ? t('favorites.removedFromFavourites') : t('favorites.savedToFavourites'));

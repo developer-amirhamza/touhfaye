@@ -225,9 +225,9 @@ const ProductDetailsPage = () => {
     // Specifications are built only from fields that actually have data —
     // nothing here is invented copy, unlike the design mock's fixed rows.
     const specs: { k: string; v: string }[] = [];
-    if (data.absorbency) specs.push({ k: t('product.specAbsorbency'), v: data.absorbency });
+    if (data.absorbency) specs.push({ k: t('product.specAbsorbency'), v: localized(data, 'absorbency') });
     if (data.sizes?.length > 0) specs.push({ k: t('product.specSizes'), v: data.sizes.join(", ") });
-    if (data.pack) specs.push({ k: t('product.specPack'), v: data.pack });
+    if (data.pack) specs.push({ k: t('product.specPack'), v: localized(data, 'pack') });
     if (data.colors?.length > 0) specs.push({ k: t('product.specColour'), v: data.colors.join(", ") });
     specs.push({ k: t('product.availability'), v: data.stock > 0 ? t('product.inStock') : t('product.outOfStock') });
 
@@ -239,8 +239,8 @@ const ProductDetailsPage = () => {
         return { star, count, pct };
     });
 
-    const familyLabel: string = data.subcategory?.title || data.category?.title || '';
-    const categoryLabel: string = data.category?.title || t('footer.shopHeading');
+    const familyLabel: string = localized(data.subcategory, 'title') || localized(data.category, 'title');
+    const categoryLabel: string = localized(data.category, 'title') || t('footer.shopHeading');
 
     return (
         <main className="bg-background min-h-screen">
@@ -318,10 +318,10 @@ const ProductDetailsPage = () => {
 
                     <div className="flex items-baseline gap-3.5 mt-3.5 flex-wrap">
                         <div className="text-2xl text-title">{DisplayPriceInBdt(finalPrice)}</div>
-                        {data.pack && <div className="text-xs text-accent font-light">{data.pack}</div>}
+                        {data.pack && <div className="text-xs text-accent font-light">{localized(data, 'pack')}</div>}
                     </div>
                     {data.pricingNotes && (
-                        <p className="text-sm text-paragraph mt-1">{data.pricingNotes}</p>
+                        <p className="text-sm text-paragraph mt-1">{localized(data, 'pricingNotes')}</p>
                     )}
 
                     {localized(data, 'description') && (
@@ -353,7 +353,7 @@ const ProductDetailsPage = () => {
                     {data.swatches?.length > 0 && (
                         <div className="mt-6">
                             <div className="text-[11px] tracking-[.2em] text-title">
-                                {(data.swatchLabel || t('product.optionLabel')).toUpperCase()}
+                                {(localized(data, 'swatchLabel') || t('product.optionLabel')).toUpperCase()}
                                 {selectedSwatch && <span className="text-accent font-light normal-case tracking-normal"> — {selectedSwatch.name}</span>}
                             </div>
                             <div className="flex gap-2.5 mt-3 flex-wrap">

@@ -29,7 +29,7 @@ const EventsPage = () => {
 };
 
 const EventsPageContent = () => {
-  const { t, formatDate: fmt } = useTranslation();
+  const { t, formatDate: fmt, localized } = useTranslation();
   const formatDate = (date?: string) => (date ? fmt(date, { month: 'long' }) : '');
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -77,7 +77,7 @@ const EventsPageContent = () => {
   const CardImage = ({ event }: { event: EventItem }) => (
     <div className="relative bg-primary overflow-hidden" style={{ aspectRatio: '4/5' }}>
       {event.coverImage ? (
-        <img src={event.coverImage} alt={event.title} className="absolute inset-0 w-full h-full object-cover" />
+        <img src={event.coverImage} alt={localized(event, 'title')} className="absolute inset-0 w-full h-full object-cover" />
       ) : (
         <div className="absolute inset-0 flex items-center justify-center text-title/20 text-4xl font-secondary">
           {event.title[0]}
@@ -162,15 +162,15 @@ const EventsPageContent = () => {
               <div>
                 <div className="flex gap-3.5 items-center text-[10px] tracking-[.18em] text-accent flex-wrap">
                   {lead.category && <span>{lead.category}</span>}
-                  {lead.location && <span className="text-[#AEA795] tracking-[.08em]">{lead.location}</span>}
+                  {localized(lead, 'location') && <span className="text-[#AEA795] tracking-[.08em]">{localized(lead, 'location')}</span>}
                   {lead.eventDate && <span className="text-[#AEA795] tracking-[.08em]">{formatDate(lead.eventDate)}</span>}
                 </div>
                 <h2 className="font-secondary text-2xl md:text-[32px] leading-[1.18] text-title mt-4">
-                  {lead.title}
+                  {localized(lead, 'title')}
                 </h2>
-                {lead.excerpt && (
+                {localized(lead, 'excerpt') && (
                   <p className="text-[14.5px] leading-[1.75] text-foreground font-light mt-3.5 max-w-[44ch]">
-                    {lead.excerpt}
+                    {localized(lead, 'excerpt')}
                   </p>
                 )}
                 <span className="inline-block text-[10.5px] tracking-[.18em] text-title border-b border-title pb-0.75 mt-5.5">
@@ -195,16 +195,16 @@ const EventsPageContent = () => {
                         {event.eventDate && <span className="text-[#AEA795] tracking-[.08em]">{formatDate(event.eventDate)}</span>}
                       </div>
                       <div className="font-secondary text-lg leading-snug text-title line-clamp-2">
-                        {event.title}
+                        {localized(event, 'title')}
                       </div>
-                      {event.excerpt && (
+                      {localized(event, 'excerpt') && (
                         <p className="text-[13px] leading-[1.7] text-foreground font-light line-clamp-2">
-                          {event.excerpt}
+                          {localized(event, 'excerpt')}
                         </p>
                       )}
                       <div className="flex justify-between items-baseline gap-3 mt-auto pt-2.5">
                         <span className="text-[10.5px] tracking-[.18em] text-title">{t('events.view')}</span>
-                        {event.location && <span className="text-[11.5px] text-[#AEA795] font-light">{event.location}</span>}
+                        {localized(event, 'location') && <span className="text-[11.5px] text-[#AEA795] font-light">{localized(event, 'location')}</span>}
                       </div>
                     </div>
                   </Link>

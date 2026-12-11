@@ -35,7 +35,7 @@ const NAV_LINKS: { label: string; href: string; labelKey: TranslationKey }[] = [
 ]
 
 const Header = () => {
-    const { t } = useTranslation()
+    const { t, localized } = useTranslation()
     const dispatch = useDispatch<AppDispatch>()
     const { cart, status } = useSelector((state: RootState) => state.cartSlice)
     const user = useSelector((state: RootState) => state.userSlice)
@@ -162,7 +162,7 @@ const Header = () => {
                                                     onClick={() => setShopOpen(false)}
                                                     className="p-2.5 hover:bg-primary transition-colors"
                                                 >
-                                                    <div className="font-secondary text-lg text-title tracking-normal normal-case">{cat.title}</div>
+                                                    <div className="font-secondary text-lg text-title tracking-normal normal-case">{localized(cat, 'title')}</div>
                                                 </Link>
                                             )) : (
                                                 <Link
