@@ -97,6 +97,7 @@ const placeOrder = async (req, res) => {
             subtotal += itemsTotal;
             orderItemsData.push({
                 productName: product.title,
+                productNameBn: product.titleBn || null,
                 productId: product.id,
                 productImage: product.images[0] || null,
                 variantLabel: item.variantLabel || null,

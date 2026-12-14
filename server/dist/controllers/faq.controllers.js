@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.deleteFaq = exports.updateFaq = exports.createFaq = exports.getAllFaqs = exports.getFaqs = void 0;
+const optionalText_1 = require("../utils/optionalText");
 const errorHandler_1 = require("../utils/errorHandler");
 const prisma_1 = require("../lib/prisma");
 const SURFACES = ['FAQ_PAGE', 'BLOG_POST', 'BLOG_LIST', 'PRODUCT_PAGE', 'PRODUCT_LIST', 'PORTAL'];
@@ -52,7 +53,7 @@ const getAllFaqs = async (_req, res) => {
 exports.getAllFaqs = getAllFaqs;
 const createFaq = async (req, res) => {
     try {
-        const { question, answer, surface, blogId, productId, category, order, isActive } = req.body;
+        const { question, answer, surface, blogId, productId, category, order, isActive, questionBn, answerBn } = req.body;
         if (!question || !answer)
             return (0, errorHandler_1.errorHandler)(res, 400, 'Question and answer are required');
         const chosenSurface = surface && SURFACES.includes(surface) ? surface : 'FAQ_PAGE';
@@ -64,6 +65,8 @@ const createFaq = async (req, res) => {
             data: {
                 question,
                 answer,
+                questionBn: (0, optionalText_1.optionalText)(questionBn) ?? null,
+                answerBn: (0, optionalText_1.optionalText)(answerBn) ?? null,
                 surface: chosenSurface,
                 ...targetFieldsFor(chosenSurface, blogId, productId, category),
                 order: order ?? 0,
@@ -79,7 +82,7 @@ const createFaq = async (req, res) => {
 exports.createFaq = createFaq;
 const updateFaq = async (req, res) => {
     try {
-        const { id, question, answer, surface, blogId, productId, category, order, isActive } = req.body;
+        const { id, question, answer, surface, blogId, productId, category, order, isActive, questionBn, answerBn } = req.body;
         if (!id)
             return (0, errorHandler_1.errorHandler)(res, 400, 'FAQ ID is required');
         const existing = await prisma_1.prisma.faq.findUnique({ where: { id } });
@@ -90,6 +93,10 @@ const updateFaq = async (req, res) => {
             data.question = question;
         if (answer !== undefined)
             data.answer = answer;
+        if (questionBn !== undefined)
+            data.questionBn = (0, optionalText_1.optionalText)(questionBn);
+        if (answerBn !== undefined)
+            data.answerBn = (0, optionalText_1.optionalText)(answerBn);
         if (order !== undefined)
             data.order = order;
         if (isActive !== undefined)

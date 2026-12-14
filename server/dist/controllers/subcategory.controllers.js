@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.deleteSubcategory = exports.updateSubcategory = exports.createSubcategory = exports.getSubcategoryBySlug = exports.getSubcategoriesByCategory = void 0;
+const optionalText_1 = require("../utils/optionalText");
 const prisma_1 = require("../lib/prisma");
 const errorHandler_1 = require("../utils/errorHandler");
 const generateSlug = (title) => {
@@ -41,7 +42,7 @@ exports.getSubcategoryBySlug = getSubcategoryBySlug;
 // CREATE subcategory (admin only)
 const createSubcategory = async (req, res) => {
     try {
-        const { title, categoryId } = req.body;
+        const { title, categoryId, titleBn } = req.body;
         if (!title || !categoryId)
             return (0, errorHandler_1.errorHandler)(res, 400, "Title and categoryId required");
         const category = await prisma_1.prisma.category.findUnique({ where: { id: categoryId } });
@@ -54,7 +55,7 @@ const createSubcategory = async (req, res) => {
             finalSlug = `${slug}-${counter++}`;
         }
         const subcategory = await prisma_1.prisma.subcategory.create({
-            data: { title, slug: finalSlug, categoryId },
+            data: { title, slug: finalSlug, categoryId, titleBn: (0, optionalText_1.optionalText)(titleBn) ?? null },
         });
         return (0, errorHandler_1.errorHandler)(res, 201, "Subcategory created", false, subcategory);
     }
@@ -67,7 +68,7 @@ exports.createSubcategory = createSubcategory;
 const updateSubcategory = async (req, res) => {
     try {
         const { id } = req.body;
-        const { title } = req.body;
+        const { title, titleBn } = req.body;
         const existing = await prisma_1.prisma.subcategory.findUnique({ where: { id: id } });
         if (!existing)
             return (0, errorHandler_1.errorHandler)(res, 404, "Subcategory not found");
@@ -82,6 +83,8 @@ const updateSubcategory = async (req, res) => {
             if (conflict)
                 return (0, errorHandler_1.errorHandler)(res, 409, "Subcategory title already exists in this category");
         }
+        if (titleBn !== undefined)
+            updateData.titleBn = (0, optionalText_1.optionalText)(titleBn);
         const updated = await prisma_1.prisma.subcategory.update({ where: { id: id }, data: updateData });
         return (0, errorHandler_1.errorHandler)(res, 200, "Subcategory updated", false, updated);
     }

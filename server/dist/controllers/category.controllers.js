@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getAllCategories = exports.getCategoryBySlug = exports.deleteCategory = exports.updateCategory = exports.createCategory = void 0;
+const optionalText_1 = require("../utils/optionalText");
 const errorHandler_1 = require("../utils/errorHandler");
 const prisma_1 = require("../lib/prisma");
 // Helper: generate slug from title
@@ -9,7 +10,7 @@ const generatedSlug = (title) => {
 };
 const createCategory = async (req, res) => {
     try {
-        const { title, image } = req.body;
+        const { title, image, titleBn } = req.body;
         if (!title) {
             return (0, errorHandler_1.errorHandler)(res, 404, "The category title is required!");
         }
@@ -26,7 +27,7 @@ const createCategory = async (req, res) => {
             finalSlug = `${slug}-${counter}`;
             counter++;
         }
-        const category = await prisma_1.prisma.category.create({ data: { title, slug: finalSlug, image } });
+        const category = await prisma_1.prisma.category.create({ data: { title, slug: finalSlug, image, titleBn: (0, optionalText_1.optionalText)(titleBn) ?? null } });
         return (0, errorHandler_1.errorHandler)(res, 200, "The category has been created successfully!", false, category);
     }
     catch (error) {
@@ -36,7 +37,7 @@ const createCategory = async (req, res) => {
 exports.createCategory = createCategory;
 const updateCategory = async (req, res) => {
     try {
-        const { id, title, image } = req.body;
+        const { id, title, image, titleBn } = req.body;
         if (!id || !title)
             return (0, errorHandler_1.errorHandler)(res, 404, "The category title is required!");
         const existing = await prisma_1.prisma.category.findUnique({ where: { id: id } });
@@ -45,6 +46,8 @@ const updateCategory = async (req, res) => {
         const updateData = {};
         if (image !== undefined)
             updateData.image = image;
+        if (titleBn !== undefined)
+            updateData.titleBn = (0, optionalText_1.optionalText)(titleBn);
         if (title) {
             const titleConflict = await prisma_1.prisma.category.findFirst({
                 where: { title: { equals: title, mode: "insensitive" }, NOT: { id } }

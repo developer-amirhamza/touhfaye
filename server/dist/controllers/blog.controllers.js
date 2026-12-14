@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getBlogById = exports.getBlogBySlug = exports.getAllBlogs = exports.deleteBlog = exports.updateBlog = exports.createBlog = void 0;
+const optionalText_1 = require("../utils/optionalText");
 const errorHandler_1 = require("../utils/errorHandler");
 const prisma_1 = require("../lib/prisma");
 const generateSlug = (title) => {
@@ -11,7 +12,7 @@ const generateSlug = (title) => {
 };
 const createBlog = async (req, res) => {
     try {
-        const { title, content, excerpt, featuredImage, category, tags, isPublished } = req.body;
+        const { title, content, excerpt, featuredImage, category, tags, isPublished, titleBn, excerptBn, contentBn } = req.body;
         if (!title || !content)
             return (0, errorHandler_1.errorHandler)(res, 400, 'Title and content required');
         let slug = generateSlug(title);
@@ -28,6 +29,9 @@ const createBlog = async (req, res) => {
                 featuredImage,
                 category,
                 tags: tags || [],
+                titleBn: (0, optionalText_1.optionalText)(titleBn) ?? null,
+                excerptBn: (0, optionalText_1.optionalText)(excerptBn) ?? null,
+                contentBn: (0, optionalText_1.optionalText)(contentBn) ?? null,
                 slug: finalSlug,
                 isPublished: isPublished || false,
                 publishedAt: isPublished ? new Date() : null,
@@ -42,7 +46,7 @@ const createBlog = async (req, res) => {
 exports.createBlog = createBlog;
 const updateBlog = async (req, res) => {
     try {
-        const { id, title, content, excerpt, featuredImage, category, tags, isPublished } = req.body;
+        const { id, title, content, excerpt, featuredImage, category, tags, isPublished, titleBn, excerptBn, contentBn } = req.body;
         const existing = await prisma_1.prisma.blog.findUnique({ where: { id: id } });
         if (!existing)
             return (0, errorHandler_1.errorHandler)(res, 400, 'The blog is not found');
@@ -65,6 +69,12 @@ const updateBlog = async (req, res) => {
             updatedData.category = category;
         if (tags !== undefined)
             updatedData.tags = tags;
+        if (titleBn !== undefined)
+            updatedData.titleBn = (0, optionalText_1.optionalText)(titleBn);
+        if (excerptBn !== undefined)
+            updatedData.excerptBn = (0, optionalText_1.optionalText)(excerptBn);
+        if (contentBn !== undefined)
+            updatedData.contentBn = (0, optionalText_1.optionalText)(contentBn);
         if (featuredImage !== undefined)
             updatedData.featuredImage = featuredImage;
         if (isPublished !== undefined) {

@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getEventById = exports.getEventBySlug = exports.getAdminAllEvents = exports.getAllEvents = exports.deleteEvent = exports.updateEvent = exports.createEvent = void 0;
+const optionalText_1 = require("../utils/optionalText");
 const errorHandler_1 = require("../utils/errorHandler");
 const prisma_1 = require("../lib/prisma");
 const generateSlug = (title) => {
@@ -11,7 +12,7 @@ const generateSlug = (title) => {
 };
 const createEvent = async (req, res) => {
     try {
-        const { title, excerpt, description, category, location, eventDate, coverImage, designImages, galleryImages, feedback, isPublished, } = req.body;
+        const { title, excerpt, description, category, location, eventDate, coverImage, designImages, galleryImages, feedback, isPublished, titleBn, excerptBn, descriptionBn, locationBn, } = req.body;
         if (!title || !description)
             return (0, errorHandler_1.errorHandler)(res, 400, 'Title and description required');
         let slug = generateSlug(title);
@@ -32,6 +33,10 @@ const createEvent = async (req, res) => {
                 designImages: designImages || [],
                 galleryImages: galleryImages || [],
                 feedback: feedback || undefined,
+                titleBn: (0, optionalText_1.optionalText)(titleBn) ?? null,
+                excerptBn: (0, optionalText_1.optionalText)(excerptBn) ?? null,
+                descriptionBn: (0, optionalText_1.optionalText)(descriptionBn) ?? null,
+                locationBn: (0, optionalText_1.optionalText)(locationBn) ?? null,
                 slug: finalSlug,
                 isPublished: isPublished || false,
                 publishedAt: isPublished ? new Date() : null,
@@ -46,7 +51,7 @@ const createEvent = async (req, res) => {
 exports.createEvent = createEvent;
 const updateEvent = async (req, res) => {
     try {
-        const { id, title, excerpt, description, category, location, eventDate, coverImage, designImages, galleryImages, feedback, isPublished, } = req.body;
+        const { id, title, excerpt, description, category, location, eventDate, coverImage, designImages, galleryImages, feedback, isPublished, titleBn, excerptBn, descriptionBn, locationBn, } = req.body;
         const existing = await prisma_1.prisma.event.findUnique({ where: { id: id } });
         if (!existing)
             return (0, errorHandler_1.errorHandler)(res, 400, 'The event is not found');
@@ -79,6 +84,14 @@ const updateEvent = async (req, res) => {
             updatedData.galleryImages = galleryImages;
         if (feedback !== undefined)
             updatedData.feedback = feedback;
+        if (titleBn !== undefined)
+            updatedData.titleBn = (0, optionalText_1.optionalText)(titleBn);
+        if (excerptBn !== undefined)
+            updatedData.excerptBn = (0, optionalText_1.optionalText)(excerptBn);
+        if (descriptionBn !== undefined)
+            updatedData.descriptionBn = (0, optionalText_1.optionalText)(descriptionBn);
+        if (locationBn !== undefined)
+            updatedData.locationBn = (0, optionalText_1.optionalText)(locationBn);
         if (isPublished !== undefined) {
             updatedData.isPublished = isPublished;
             updatedData.publishedAt = isPublished ? new Date() : null;

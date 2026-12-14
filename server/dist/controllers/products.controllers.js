@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.reorderProducts = exports.getProductsByCategory = exports.searchProducts = exports.getAllProducts = exports.getAllProductDetails = exports.getProductsBySubcategory = exports.getProductDetails = exports.duplicateProduct = exports.deleteProduct = exports.updateProduct = exports.createProduct = void 0;
+exports.reorderProducts = exports.getProductsByCategory = exports.searchProducts = exports.getAllProducts = exports.getAllProductsAdmin = exports.getAllProductDetails = exports.getProductsBySubcategory = exports.getProductDetailsAdmin = exports.getProductDetails = exports.duplicateProduct = exports.deleteProduct = exports.updateProduct = exports.createProduct = void 0;
+const optionalText_1 = require("../utils/optionalText");
 const client_1 = require("@prisma/client");
 const errorHandler_1 = require("../utils/errorHandler");
 const prisma_1 = require("../lib/prisma");
@@ -72,7 +73,7 @@ const parseSwatchesInput = (raw) => {
 };
 const createProduct = async (req, res) => {
     try {
-        const { title, price, description, longDescription, colors, sizes, discount, more_details, category, stock, images, videos, categoryId, subcategoryId, variants, swatchLabel, swatches, slug: requestedSlug, metaTitle, metaDescription, collectionTag } = req.body;
+        const { title, price, description, longDescription, colors, sizes, discount, more_details, category, stock, images, videos, categoryId, subcategoryId, variants, swatchLabel, swatches, slug: requestedSlug, metaTitle, metaDescription, collectionTag, keyFeatures, titleBn, descriptionBn, longDescriptionBn, keyFeaturesBn, pack, absorbency, pricingNotes, isActive, packBn, absorbencyBn, pricingNotesBn, swatchLabelBn } = req.body;
         if (typeof title !== "string" || !title.trim() || price === undefined || price === null || price === "") {
             return (0, errorHandler_1.errorHandler)(res, 400, "Please provide the required fields", true);
         }
@@ -126,6 +127,19 @@ const createProduct = async (req, res) => {
                 swatchLabel: swatchLabelTrimmed || null,
                 swatches: swatchRows && swatchRows.length > 0 ? swatchRows : undefined,
                 position,
+                keyFeatures: (0, optionalText_1.textList)(keyFeatures) ?? [],
+                pack: (0, optionalText_1.optionalText)(pack) ?? null,
+                absorbency: (0, optionalText_1.optionalText)(absorbency) ?? null,
+                pricingNotes: (0, optionalText_1.optionalText)(pricingNotes) ?? null,
+                isActive: typeof isActive === "boolean" ? isActive : undefined,
+                titleBn: (0, optionalText_1.optionalText)(titleBn) ?? null,
+                descriptionBn: (0, optionalText_1.optionalText)(descriptionBn) ?? null,
+                longDescriptionBn: (0, optionalText_1.optionalText)(longDescriptionBn) ?? null,
+                keyFeaturesBn: (0, optionalText_1.textList)(keyFeaturesBn) ?? [],
+                packBn: (0, optionalText_1.optionalText)(packBn) ?? null,
+                absorbencyBn: (0, optionalText_1.optionalText)(absorbencyBn) ?? null,
+                pricingNotesBn: (0, optionalText_1.optionalText)(pricingNotesBn) ?? null,
+                swatchLabelBn: (0, optionalText_1.optionalText)(swatchLabelBn) ?? null,
             }
         });
         return (0, errorHandler_1.errorHandler)(res, 200, "Tha product has been created successfully!", false, newProduct);
@@ -137,7 +151,7 @@ const createProduct = async (req, res) => {
 exports.createProduct = createProduct;
 const updateProduct = async (req, res) => {
     try {
-        const { id, title, price, description, longDescription, colors, sizes, discount, more_details, categoryId, subcategoryId, stock, images, videos, isActive, variants, swatchLabel, swatches, slug: requestedSlug, metaTitle, metaDescription, collectionTag } = req.body;
+        const { id, title, price, description, longDescription, colors, sizes, discount, more_details, categoryId, subcategoryId, stock, images, videos, isActive, variants, swatchLabel, swatches, slug: requestedSlug, metaTitle, metaDescription, collectionTag, keyFeatures, titleBn, descriptionBn, longDescriptionBn, keyFeaturesBn, pack, absorbency, pricingNotes, packBn, absorbencyBn, pricingNotesBn, swatchLabelBn } = req.body;
         if (typeof id !== "string" || !id.trim())
             return (0, errorHandler_1.errorHandler)(res, 400, "Product id is required", true);
         const existing = await prisma_1.prisma.product.findUnique({ where: { id } });
@@ -227,6 +241,18 @@ const updateProduct = async (req, res) => {
                 swatches: swatchRows !== undefined ? (swatchRows && swatchRows.length > 0 ? swatchRows : client_1.Prisma.JsonNull) : undefined,
                 metaTitle: metaTitle !== undefined ? (metaTitle || null) : undefined,
                 metaDescription: metaDescription !== undefined ? (metaDescription || null) : undefined,
+                keyFeatures: (0, optionalText_1.textList)(keyFeatures),
+                pack: (0, optionalText_1.optionalText)(pack),
+                absorbency: (0, optionalText_1.optionalText)(absorbency),
+                pricingNotes: (0, optionalText_1.optionalText)(pricingNotes),
+                titleBn: (0, optionalText_1.optionalText)(titleBn),
+                descriptionBn: (0, optionalText_1.optionalText)(descriptionBn),
+                longDescriptionBn: (0, optionalText_1.optionalText)(longDescriptionBn),
+                keyFeaturesBn: (0, optionalText_1.textList)(keyFeaturesBn),
+                packBn: (0, optionalText_1.optionalText)(packBn),
+                absorbencyBn: (0, optionalText_1.optionalText)(absorbencyBn),
+                pricingNotesBn: (0, optionalText_1.optionalText)(pricingNotesBn),
+                swatchLabelBn: (0, optionalText_1.optionalText)(swatchLabelBn),
             },
         });
         return (0, errorHandler_1.errorHandler)(res, 200, "Product updated successfully", false, updated);
@@ -279,6 +305,14 @@ const duplicateProduct = async (req, res) => {
                 videos: source.videos,
                 description: source.description,
                 longDescription: source.longDescription,
+                titleBn: source.titleBn,
+                descriptionBn: source.descriptionBn,
+                longDescriptionBn: source.longDescriptionBn,
+                keyFeaturesBn: source.keyFeaturesBn,
+                packBn: source.packBn,
+                absorbencyBn: source.absorbencyBn,
+                pricingNotesBn: source.pricingNotesBn,
+                swatchLabelBn: source.swatchLabelBn,
                 price: source.price,
                 discount: source.discount,
                 stock: source.stock,
@@ -311,7 +345,9 @@ const duplicateProduct = async (req, res) => {
     }
 };
 exports.duplicateProduct = duplicateProduct;
-const getProductDetails = async (req, res) => {
+// The storefront only ever sees active products; the admin panel also needs
+// inactive ones so they can be opened, edited and re-activated.
+const productDetailsHandler = (includeInactive) => async (req, res) => {
     try {
         // ✅ Extract id from req.query (not req.params, not req.query alone)
         const { id } = req.body;
@@ -320,7 +356,7 @@ const getProductDetails = async (req, res) => {
             return (0, errorHandler_1.errorHandler)(res, 400, "Valid product id is required");
         }
         const existingProduct = await prisma_1.prisma.product.findFirst({
-            where: { id, isActive: true, deletedAt: null },
+            where: { id, deletedAt: null, ...(includeInactive ? {} : { isActive: true }) },
             include: { category: true, subcategory: true },
         });
         if (!existingProduct) {
@@ -334,7 +370,8 @@ const getProductDetails = async (req, res) => {
         return (0, errorHandler_1.errorHandler)(res, 500, error.message || "Internal server error", true);
     }
 };
-exports.getProductDetails = getProductDetails;
+exports.getProductDetails = productDetailsHandler(false);
+exports.getProductDetailsAdmin = productDetailsHandler(true);
 const getProductsBySubcategory = async (req, res) => {
     try {
         const { subcategoryId } = req.body;
@@ -369,6 +406,21 @@ const getAllProductDetails = async (req, res) => {
     }
 };
 exports.getAllProductDetails = getAllProductDetails;
+// Admin product list: every product that hasn't been deleted, active or not.
+const getAllProductsAdmin = async (req, res) => {
+    try {
+        const allProducts = await prisma_1.prisma.product.findMany({
+            where: { deletedAt: null },
+            include: { category: { select: { id: true, title: true } } },
+            orderBy: [{ position: "asc" }, { createdAt: "desc" }],
+        });
+        return (0, errorHandler_1.errorHandler)(res, 200, "Products fetched successfully", false, (0, pricing_1.attachDisplayPrices)(allProducts));
+    }
+    catch (error) {
+        return (0, errorHandler_1.errorHandler)(res, 500, error.message || "Internal server error!", true);
+    }
+};
+exports.getAllProductsAdmin = getAllProductsAdmin;
 const getAllProducts = async (req, res) => {
     const { category, search, minPrice, maxPrice, sort, page = 1, limit = 20 } = req.query;
     const pagination = (0, validation_1.parsePagination)(page, limit);

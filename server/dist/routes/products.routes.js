@@ -14,6 +14,8 @@ router.get("/all", auth_1.optionalAuth, products_controllers_1.getAllProductDeta
 router.post("/by-category", auth_1.optionalAuth, products_controllers_1.getProductsByCategory);
 router.post("/by-subcategory", auth_1.optionalAuth, products_controllers_1.getProductsBySubcategory);
 // Admin only
+router.get("/admin/all", auth_1.auth, admin_1.admin, products_controllers_1.getAllProductsAdmin);
+router.post("/admin/get-details", auth_1.auth, admin_1.admin, products_controllers_1.getProductDetailsAdmin);
 router.post("/create", auth_1.auth, admin_1.admin, products_controllers_1.createProduct);
 router.put("/update", auth_1.auth, admin_1.admin, products_controllers_1.updateProduct);
 router.delete("/delete", auth_1.auth, admin_1.admin, products_controllers_1.deleteProduct);
