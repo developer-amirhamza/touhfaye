@@ -305,7 +305,7 @@ const ProductDetailsPage = () => {
                         {activeMedia.src && activeMedia.type === 'video' && (
                             <video src={activeMedia.src} controls playsInline className="absolute inset-0 w-full h-full object-cover" />
                         )}
-                        {data.discount > 0 && (
+                        {discountSavings(data) > 0 && (
                             <span className="absolute top-3.5 left-3.5 bg-secondary text-background text-sm font-semibold px-3.5 py-1.5">
                                 {t('product.takaOff').replace('{amount}', DisplayPriceInBdt(discountSavings(data)))}
                             </span>

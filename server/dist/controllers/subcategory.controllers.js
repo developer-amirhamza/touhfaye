@@ -13,7 +13,7 @@ const getSubcategoriesByCategory = async (req, res) => {
         const { categoryId } = req.body;
         const subcategories = await prisma_1.prisma.subcategory.findMany({
             where: { categoryId: categoryId },
-            include: { products: { where: { isActive: true } } },
+            include: { products: { where: { isActive: true, deletedAt: null } } },
         });
         return (0, errorHandler_1.errorHandler)(res, 200, "Subcategories fetched", false, subcategories);
     }
@@ -28,7 +28,7 @@ const getSubcategoryBySlug = async (req, res) => {
         const { slug, categoryId } = req.body;
         const subcategory = await prisma_1.prisma.subcategory.findFirst({
             where: { slug: slug, categoryId: categoryId },
-            include: { products: { where: { isActive: true } }, category: true },
+            include: { products: { where: { isActive: true, deletedAt: null } }, category: true },
         });
         if (!subcategory)
             return (0, errorHandler_1.errorHandler)(res, 404, "Subcategory not found");

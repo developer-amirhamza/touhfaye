@@ -20,7 +20,7 @@ const ProductCard: React.FC<Type> = ({ data }) => {
 
     const discount = Number(data?.discount ?? 0);
     const finalPrice = getDisplayPrice(data);
-    const hasDiscount = discount > 0;
+    const hasDiscount = discountSavings(data) > 0;
     const isBestseller = data?.isFeatured;
     const isSale = hasDiscount;
     // Per-product review summary from the listing API; no stars until a

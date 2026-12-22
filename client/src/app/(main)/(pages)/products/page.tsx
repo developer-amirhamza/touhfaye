@@ -418,7 +418,7 @@ const ProductsContent = () => {
                                     const url = `/product/${validURLConvert(product.title)}_${product.id}`;
                                     const discount = Number(product.discount ?? 0);
                                     const finalPrice = getDisplayPrice(product);
-                                    const hasDiscount = discount > 0;
+                                    const hasDiscount = discountSavings(product) > 0;
                                     const sub = product.sizes && product.sizes.length > 0
                                         ? (product.sizes.length > 1 ? `${product.sizes.length} ${translate('shop.sizesAvailable')}` : product.sizes[0])
                                         : (localized(product, 'pack') || localized(product, 'absorbency') || localized(product.category, 'title'));

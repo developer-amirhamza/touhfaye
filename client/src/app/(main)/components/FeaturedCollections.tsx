@@ -106,7 +106,7 @@ const FeaturedCollections: React.FC<FeaturedCollectionsProps> = ({ tags, limit =
                                 {items.map((p: any) => {
                                     const url = `/product/${validURLConvert(p.title)}_${p.id}`;
                                     const finalPrice = getDisplayPrice(p);
-                                    const hasDiscount = Number(p?.discount ?? 0) > 0;
+                                    const hasDiscount = discountSavings(p) > 0;
                                     const variant = variantLine(p, t, localized);
                                     return (
                                         <div key={p.id} className="flex flex-col items-center text-center bg-white shadow-[0_1px_2px_rgba(18,40,28,.06),0_8px_24px_rgba(18,40,28,.08)] hover:shadow-[0_2px_4px_rgba(18,40,28,.08),0_16px_36px_rgba(18,40,28,.14)] hover:-translate-y-0.5 transition-all pb-5">

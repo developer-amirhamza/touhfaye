@@ -115,28 +115,15 @@ const CategoryWiseProductDisplay: React.FC = () => {
                         ? <p className="col-span-4 text-center text-gray-400 py-10">{t('common.noProductsFound')}</p>
                         : visible.map((product, index) =>{
                             return(
+                                // Fades in when the products load (not on scroll), so the
+                                // grid is never left blank — the audit saw a large empty
+                                // area here with the old scroll-triggered animation.
                                 <motion.div
                                 key={product.id}
-                                initial={{
-                            opacity:0,
-                            x:0,
-                            y:20,
-                        }}
-                        whileInView={{
-                            opacity:1,
-                            x:0,
-                            y:0,
-                            transition:{
-                                type:"tween",
-                                // Short, capped stagger: the old 0.2s × index left
-                                // most of the grid blank while scrolling past it.
-                                delay:Math.min(index, 4) * 0.05,
-                                duration:0.3,
-                                ease:[0.25,0.25,0.25,0.75]
-                            }
-                        }}
-                        viewport={{once:true,amount:0.1}} custom={index}
-                                className="">
+                                initial={{ opacity: 0, y: 12 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ type: "tween", delay: Math.min(index, 7) * 0.04, duration: 0.3, ease: [0.25, 0.25, 0.25, 0.75] }}
+                                >
                                     <ProductCard key={product.id} data={product} />
                                 </motion.div>
                             )

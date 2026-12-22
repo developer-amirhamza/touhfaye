@@ -34,8 +34,11 @@ export const getDisplayPrice = (product: {
 
 // Taka saved by the product's percentage discount — shown on badges as
 // "৳50 ছাড়", which shoppers read faster than "9% OFF". 0 when no discount.
-export const discountSavings = (product: { price?: number | string; discount?: number | string } | null | undefined): number => {
+// Products with variants are billed at the variant's own price (the server
+// ignores `discount` for them), so they never show a discount badge.
+export const discountSavings = (product: { price?: number | string; discount?: number | string; variants?: unknown } | null | undefined): number => {
     if (!product) return 0;
+    if (Array.isArray(product.variants) && product.variants.length > 0) return 0;
     const price = Number(product.price ?? 0);
     const discount = Number(product.discount ?? 0);
     if (!(discount > 0) || !(price > 0)) return 0;

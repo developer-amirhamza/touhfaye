@@ -89,28 +89,35 @@ exports.submitFundingEnquiry = submitFundingEnquiry;
 const submitEnquiry = async (req, res) => {
     try {
         const userId = req.userId;
-        const { type, firstName, lastName, email, phone, message } = req.body;
+        const { type, firstName, lastName, email, phone, company, message } = req.body;
         if (!message)
             return (0, errorHandler_1.errorHandler)(res, 400, "A message is required", true);
-        const fullName = firstName + " " + lastName;
+        const fullName = [firstName, lastName].filter((v) => typeof v === "string" && v.trim()).join(" ").trim() || null;
+        const kind = type === "TRADE" || type === "CORPORATE" ? type : "GENERAL";
+        if (kind === "CORPORATE" && !phone)
+            return (0, errorHandler_1.errorHandler)(res, 400, "A phone number is required so we can call you", true);
         const enquiry = await prisma_1.prisma.enquiry.create({
             data: {
-                type: type === "TRADE" ? "TRADE" : "GENERAL",
+                type: kind,
                 status: "NEW",
                 userId: userId ?? null,
-                name: fullName ?? null,
-                email: email ?? null,
-                phone: phone ?? null,
+                name: fullName,
+                email: email || null,
+                phone: phone || null,
+                company: typeof company === "string" && company.trim() ? company.trim() : null,
                 message,
             },
         });
+        // Visitor-supplied text goes into HTML, so escape it.
+        const esc = (v) => String(v ?? "-").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
         (0, sendEmail_1.sendEmail)({
             sendTo: TEAM_EMAIL,
             subject: `New ${enquiry.type.toLowerCase()} enquiry`,
             html: `<p>A new enquiry has been submitted.</p>
              <ul>
-               <li><b>From:</b> ${fullName ?? "-"} (${email ?? "-"}, ${phone ?? "-"})</li>
-               <li><b>Message:</b> ${message}</li>
+               <li><b>From:</b> ${esc(fullName)} (${esc(email)}, ${esc(phone)})</li>
+               ${enquiry.company ? `<li><b>Company:</b> ${esc(enquiry.company)}</li>` : ""}
+               <li><b>Message:</b> ${esc(message)}</li>
              </ul>`,
         }).catch(() => { });
         return res.status(200).json({

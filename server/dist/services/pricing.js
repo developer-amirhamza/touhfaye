@@ -1,11 +1,7 @@
 "use strict";
-// Product pricing: either a single retail price (with an optional %
-// discount), or a set of independently-priced variants — different sizes,
-// weights, or pack/combo/bundle options, each with its own price, shown as
-// the product page's SIZE picker. There is no buyer-role or wholesale-tier
-// pricing anymore: every viewer sees the same price for the same selection.
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.attachDisplayPrices = exports.resolveProductPrice = exports.parseVariants = void 0;
+exports.attachRatings = exports.attachDisplayPrices = exports.resolveProductPrice = exports.parseVariants = void 0;
+const prisma_1 = require("../lib/prisma");
 // Parses/validates a product's stored `variants` JSON into a clean array,
 // dropping anything malformed rather than letting a bad admin edit corrupt
 // pricing everywhere it's rendered.
@@ -51,3 +47,25 @@ const attachDisplayPrices = (products) => {
     });
 };
 exports.attachDisplayPrices = attachDisplayPrices;
+// Per-product review summary for card views, in one grouped query: lets a
+// card show its own stars, or none at all when it has no reviews yet.
+const attachRatings = async (products) => {
+    if (products.length === 0)
+        return [];
+    const rows = await prisma_1.prisma.reviews.groupBy({
+        by: ["productId"],
+        where: { productId: { in: products.map((p) => p.id) } },
+        _avg: { rating: true },
+        _count: { _all: true },
+    });
+    const byId = new Map(rows.map((r) => [r.productId, r]));
+    return products.map((p) => {
+        const r = byId.get(p.id);
+        return {
+            ...p,
+            averageRating: r?._avg.rating ? Math.round(r._avg.rating * 10) / 10 : 0,
+            reviewCount: r?._count._all ?? 0,
+        };
+    });
+};
+exports.attachRatings = attachRatings;

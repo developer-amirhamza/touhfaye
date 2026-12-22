@@ -382,7 +382,7 @@ const getProductsBySubcategory = async (req, res) => {
             orderBy: [{ position: "asc" }, { createdAt: "desc" }],
             include: { category: true, subcategory: true },
         });
-        const withPrices = (0, pricing_1.attachDisplayPrices)(products);
+        const withPrices = await (0, pricing_1.attachRatings)((0, pricing_1.attachDisplayPrices)(products));
         return (0, errorHandler_1.errorHandler)(res, 200, "Products fetched", false, withPrices);
     }
     catch (error) {
@@ -398,7 +398,7 @@ const getAllProductDetails = async (req, res) => {
         });
         if (!allProducts)
             return (0, errorHandler_1.errorHandler)(res, 404, "Products not found!");
-        const withPrices = (0, pricing_1.attachDisplayPrices)(allProducts);
+        const withPrices = await (0, pricing_1.attachRatings)((0, pricing_1.attachDisplayPrices)(allProducts));
         return (0, errorHandler_1.errorHandler)(res, 200, "The product got successfully!", false, withPrices);
     }
     catch (error) {
@@ -489,9 +489,10 @@ const searchProducts = async (req, res) => {
                 { description: { contains: q, mode: "insensitive" } }
             ];
         }
-        // Category filter — `category` is the Category id.
+        // Category filter — `category` is the Category id, or its slug so links
+        // like /products?category=candles work.
         if (category && typeof category === "string") {
-            where.categoryId = category;
+            where.category = { is: { OR: [{ id: category }, { slug: category }] } };
         }
         // Subcategory filter — `subcategory` is the Subcategory id.
         if (subcategory && typeof subcategory === "string") {
@@ -540,7 +541,7 @@ const searchProducts = async (req, res) => {
             prisma_1.prisma.product.count({ where })
         ]);
         const totalNoPage = Math.ceil(totalCount / take);
-        const withPrices = (0, pricing_1.attachDisplayPrices)(products);
+        const withPrices = await (0, pricing_1.attachRatings)((0, pricing_1.attachDisplayPrices)(products));
         res.json({
             success: true,
             data: withPrices,
@@ -563,7 +564,7 @@ const getProductsByCategory = async (req, res) => {
             where: { categoryId: id, isActive: true, deletedAt: null },
             orderBy: [{ position: "asc" }, { createdAt: "desc" }],
         });
-        const withPrices = (0, pricing_1.attachDisplayPrices)(products);
+        const withPrices = await (0, pricing_1.attachRatings)((0, pricing_1.attachDisplayPrices)(products));
         return (0, errorHandler_1.errorHandler)(res, 200, "Products fetched", false, withPrices);
     }
     catch (error) {
