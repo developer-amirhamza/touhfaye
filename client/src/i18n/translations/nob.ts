@@ -406,7 +406,7 @@ const nob: TranslationDictionary = {
     "product.playVideo": "ভিডিও চালান",
     "product.showImage": "ছবি দেহেন",
     "product.saveDiscount": "সাশ্রয়",
-    "product.takaOff": "{amount} ছাড়",
+    "product.percentOffBadge": "{percent}% ছাড়",
     "product.reviewsSuffix": "টি রিভিউ",
     "product.optionLabel": "অপশন",
     "product.chooseOption": "অপশন বেছে নিন",

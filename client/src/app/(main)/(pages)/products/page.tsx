@@ -11,7 +11,7 @@ import AxiosToastError from '@/utils/AxiosToastError';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import Link from 'next/link';
 import { DisplayPriceInBdt } from '@/utils/DisplayPriceInBdt';
-import { discountSavings, getDisplayPrice } from '@/utils/PriceWithDiscount';
+import { discountPercent, discountSavings, getDisplayPrice } from '@/utils/PriceWithDiscount';
 import { validURLConvert } from '@/utils/validURLConvart';
 import AddToCartButton from '../../components/UI/AddToCartBtn';
 import FavoriteButton from '../../components/UI/FavoriteButton';
@@ -443,7 +443,7 @@ const ProductsContent = () => {
                                                     <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 pointer-events-none">
                                                         {hasDiscount && (
                                                             <span className="bg-background text-[9.5px] tracking-[.16em] px-2.25 py-1.5 text-accent">
-                                                                {translate('product.takaOff').replace('{amount}', DisplayPriceInBdt(discountSavings(product)))}
+                                                                {translate('product.percentOffBadge').replace('{percent}', String(discountPercent(product)))}
                                                             </span>
                                                         )}
                                                         {product.isFeatured && !hasDiscount && (

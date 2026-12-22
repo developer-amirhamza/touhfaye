@@ -9,7 +9,7 @@ import Axios from '@/utils/Axios';
 import AxiosToastError from '@/utils/AxiosToastError';
 import { SummeryApi } from '@/app/common/SummeryApi';
 import { DisplayPriceInBdt } from '@/utils/DisplayPriceInBdt';
-import { discountSavings, getDisplayPrice } from '@/utils/PriceWithDiscount';
+import { discountPercent, discountSavings, getDisplayPrice } from '@/utils/PriceWithDiscount';
 import { validURLConvert } from '@/utils/validURLConvart';
 import StarRating from '@/utils/StartRating';
 import { fetchProductReviews, addReview, updateReview, deleteReview } from '@/redux/slices/reviewSlice';
@@ -307,7 +307,7 @@ const ProductDetailsPage = () => {
                         )}
                         {discountSavings(data) > 0 && (
                             <span className="absolute top-3.5 left-3.5 bg-secondary text-background text-sm font-semibold px-3.5 py-1.5">
-                                {t('product.takaOff').replace('{amount}', DisplayPriceInBdt(discountSavings(data)))}
+                                {t('product.percentOffBadge').replace('{percent}', String(discountPercent(data)))}
                             </span>
                         )}
                     </div>

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Axios from '@/utils/Axios';
 import { SummeryApi } from '@/app/common/SummeryApi';
 import { DisplayPriceInBdt } from '@/utils/DisplayPriceInBdt';
-import { discountSavings, getDisplayPrice } from '@/utils/PriceWithDiscount';
+import { discountPercent, discountSavings, getDisplayPrice } from '@/utils/PriceWithDiscount';
 import { validURLConvert } from '@/utils/validURLConvart';
 import FavoriteButton from './UI/FavoriteButton';
 import { useTranslation } from '@/i18n/useTranslation';
@@ -118,7 +118,7 @@ const FeaturedCollections: React.FC<FeaturedCollectionsProps> = ({ tags, limit =
                                                 </Link>
                                                 {hasDiscount && (
                                                     <span className="absolute top-3 left-3 bg-secondary text-background text-[10.5px] tracking-[.04em] font-medium px-1.75 py-1">
-                                                        {t('product.takaOff').replace('{amount}', DisplayPriceInBdt(discountSavings(p)))}
+                                                        {t('product.percentOffBadge').replace('{percent}', String(discountPercent(p)))}
                                                     </span>
                                                 )}
                                                 <FavoriteButton product={p} size={20} className="absolute top-2.5 right-2.5 text-secondary" />

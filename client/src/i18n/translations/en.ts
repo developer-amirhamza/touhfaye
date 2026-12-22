@@ -430,7 +430,7 @@ const en = {
     "product.playVideo": "Play video",
     "product.showImage": "Show image",
     "product.saveDiscount": "Save",
-    "product.takaOff": "{amount} off",
+    "product.percentOffBadge": "{percent}% OFF",
     "product.reviewsSuffix": "reviews",
     "product.optionLabel": "OPTION",
     "product.chooseOption": "CHOOSE AN OPTION",

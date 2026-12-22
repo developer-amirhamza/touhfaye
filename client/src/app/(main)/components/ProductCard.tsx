@@ -3,7 +3,7 @@ import React from 'react';
 import { useRouter } from 'next/navigation';
 
 import { DisplayPriceInBdt } from '@/utils/DisplayPriceInBdt';
-import { discountSavings, getDisplayPrice } from '@/utils/PriceWithDiscount';
+import { discountPercent, discountSavings, getDisplayPrice } from '@/utils/PriceWithDiscount';
 import { validURLConvert } from '@/utils/validURLConvart';
 import AddToCartButton from './UI/AddToCartBtn';
 import FavoriteButton from './UI/FavoriteButton';
@@ -45,7 +45,7 @@ const ProductCard: React.FC<Type> = ({ data }) => {
                 <div className="absolute top-3 left-3 flex flex-col gap-1.5">
                     {isSale && (
                         <span className="px-2.5 py-0.75 rounded-full bg-white/90 text-gray-800 text-[11px] font-semibold leading-none shadow-sm">
-                            {t('product.takaOff').replace('{amount}', DisplayPriceInBdt(discountSavings(data)))}
+                            {t('product.percentOffBadge').replace('{percent}', String(discountPercent(data)))}
                         </span>
                     )}
                     {isBestseller && (

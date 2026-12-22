@@ -44,3 +44,8 @@ export const discountSavings = (product: { price?: number | string; discount?: n
     if (!(discount > 0) || !(price > 0)) return 0;
     return price - PriceWithDiscount(price, discount);
 };
+
+// The product's discount as a whole percentage for "10% ছাড়" badges — 0 when
+// no discount actually applies (see discountSavings).
+export const discountPercent = (product: { price?: number | string; discount?: number | string; variants?: unknown } | null | undefined): number =>
+    discountSavings(product) > 0 ? Math.round(Number(product?.discount ?? 0)) : 0;
