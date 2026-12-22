@@ -19,12 +19,12 @@ const CategoryCircles = () => {
                     {t('home.allProductsLink')}
                 </Link>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6">
+            <div className="flex flex-wrap justify-center gap-6">
                 {categories.map((cat) => (
                     <Link
                         key={cat.id}
                         href={`/products?category=${cat.id}`}
-                        className="flex flex-col items-center text-center w-full max-w-60 mx-auto group"
+                        className="flex flex-col items-center text-center w-[calc(50%-12px)] sm:w-[calc(33.333%-16px)] md:w-[calc(25%-18px)] max-w-60 group"
                     >
                         <div className="w-full aspect-square rounded-full overflow-hidden border border-primary-hover p-2 bg-background">
                             <div

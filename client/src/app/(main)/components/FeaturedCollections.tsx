@@ -102,14 +102,14 @@ const FeaturedCollections: React.FC<FeaturedCollectionsProps> = ({ tags, limit =
                                 <p className="text-[15px] leading-[1.8] text-foreground font-light mt-4">{t(section.descKey)}</p>
                             </div>
 
-                            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 mt-11">
+                            <div className="flex flex-wrap justify-center gap-6 md:gap-8 mt-11">
                                 {items.map((p: any) => {
                                     const url = `/product/${validURLConvert(p.title)}_${p.id}`;
                                     const finalPrice = getDisplayPrice(p);
                                     const hasDiscount = discountSavings(p) > 0;
                                     const variant = variantLine(p, t, localized);
                                     return (
-                                        <div key={p.id} className="flex flex-col items-center text-center bg-white shadow-[0_1px_2px_rgba(18,40,28,.06),0_8px_24px_rgba(18,40,28,.08)] hover:shadow-[0_2px_4px_rgba(18,40,28,.08),0_16px_36px_rgba(18,40,28,.14)] hover:-translate-y-0.5 transition-all pb-5">
+                                        <div key={p.id} className="w-[calc(50%-12px)] md:w-[calc(25%-24px)] flex flex-col items-center text-center bg-white shadow-[0_1px_2px_rgba(18,40,28,.06),0_8px_24px_rgba(18,40,28,.08)] hover:shadow-[0_2px_4px_rgba(18,40,28,.08),0_16px_36px_rgba(18,40,28,.14)] hover:-translate-y-0.5 transition-all pb-5">
                                             <div className="relative w-full aspect-square bg-primary overflow-hidden">
                                                 <Link href={url} className="absolute inset-0">
                                                     {p.images?.[0] && (
