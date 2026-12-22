@@ -152,11 +152,13 @@ const ProductEditPage = () => {
     fetchProduct();
   }, [productId, router]);
 
-  // Fetch subcategories when category changes
+  // Load the chosen category's subcategories. The subcategory itself is
+  // reset only when the admin picks another category (in the select's
+  // onChange) — resetting it here also fired when the product loaded, so
+  // every save used to wipe the product's subcategory.
   useEffect(() => {
     if (categoryId) {
       dispatch(fetchSubcategoriesByCategory(categoryId));
-      setSubcategoryId(''); // reset subcategory when category changes
     }
   }, [categoryId, dispatch]);
 
@@ -420,7 +422,10 @@ const ProductEditPage = () => {
           <label className="block text-sm font-medium mb-1">Category *</label>
           <select
             value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
+            onChange={(e) => {
+              setCategoryId(e.target.value);
+              setSubcategoryId('');
+            }}
             className="w-full border rounded px-3 py-2"
             required
           >
