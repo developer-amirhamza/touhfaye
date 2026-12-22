@@ -2,15 +2,14 @@
 
 import { useState } from "react";
 import toast from "react-hot-toast";
-import { IoCall, IoMail, IoLocationSharp, IoTimeOutline } from "react-icons/io5";
-import { FaFacebookF, FaInstagram, FaLinkedinIn } from "react-icons/fa";
-import Link from "next/link";
+import { IoCall, IoMail, IoLogoWhatsapp, IoStorefrontOutline } from "react-icons/io5";
+import { FaFacebookF, FaFacebookMessenger, FaInstagram } from "react-icons/fa";
 
 import { SummeryApi } from "@/app/common/SummeryApi";
 import Axios from "@/utils/Axios";
 import AxiosToastError from "@/utils/AxiosToastError";
 import { useTranslation } from "@/i18n/useTranslation";
-import { SHOP_PHONE_DISPLAY, SHOP_PHONE_TEL } from "@/config/contact";
+import { SHOP_EMAIL, SHOP_FACEBOOK_URL, SHOP_INSTAGRAM_URL, SHOP_MESSENGER_URL, SHOP_PHONE_DISPLAY, SHOP_PHONE_TEL, SHOP_WHATSAPP_URL } from "@/config/contact";
 
 const initialFormData = {
   firstName: "",
@@ -82,47 +81,54 @@ const ContactUs = () => {
           <div className="lg:col-span-2 flex flex-col gap-4">
             <div className="bg-primary rounded-2xl p-6 flex flex-col gap-5">
               <ContactRow
+                icon={<IoLogoWhatsapp size={18} />}
+                label={t('contact.whatsapp')}
+                value={SHOP_PHONE_DISPLAY}
+                href={SHOP_WHATSAPP_URL}
+              />
+              <ContactRow
+                icon={<FaFacebookMessenger size={16} />}
+                label={t('contact.messenger')}
+                value={t('contact.messengerValue')}
+                href={SHOP_MESSENGER_URL}
+              />
+              <ContactRow
                 icon={<IoCall size={18} />}
-                label={t('contact.whatsappCall')}
+                label={t('contact.call')}
                 value={SHOP_PHONE_DISPLAY}
                 href={`tel:${SHOP_PHONE_TEL}`}
               />
               <ContactRow
                 icon={<IoMail size={18} />}
                 label={t('checkout.email')}
-                value="hello@touhfaye.com"
-                href="mailto:hello@touhfaye.com"
+                value={SHOP_EMAIL}
+                href={`mailto:${SHOP_EMAIL}`}
               />
               <ContactRow
-                icon={<IoLocationSharp size={18} />}
-                label={t('contact.pickupPoint')}
-                value={t('common.address')}
-              />
-              <ContactRow
-                icon={<IoTimeOutline size={18} />}
-                label={t('contact.studioHours')}
-                value={t('contact.studioHoursValue')}
+                icon={<IoStorefrontOutline size={18} />}
+                label={t('contact.onlineOnlyTitle')}
+                value={t('contact.onlineOnlyBody')}
               />
 
               <div className="flex items-center gap-3 mt-2 pt-5 border-t border-black/10">
-                <Link
-                  href="https://www.facebook.com/autouhfaye/"
+                <a
+                  href={SHOP_FACEBOOK_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Facebook"
                   className="w-9 h-9 rounded-full bg-secondary hover:bg-secondary-hover text-white flex items-center justify-center transition-colors"
                 >
                   <FaFacebookF size={14} />
-                </Link>
-                <Link
-                  href=" https://www.instagram.com/touhfayeau/"
+                </a>
+                <a
+                  href={SHOP_INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram"
                   className="w-9 h-9 rounded-full bg-secondary hover:bg-secondary-hover text-white flex items-center justify-center transition-colors"
                 >
                   <FaInstagram size={14} />
-                </Link>
-                <Link
-                  href="https://www.linkedin.com/company/touhfayeau/"
-                  className="w-9 h-9 rounded-full bg-secondary hover:bg-secondary-hover text-white flex items-center justify-center transition-colors"
-                >
-                  <FaLinkedinIn size={14} />
-                </Link>
+                </a>
               </div>
             </div>
 
@@ -257,7 +263,11 @@ const ContactRow = ({
   );
 
   return href ? (
-    <a href={href} className="hover:opacity-80 transition-opacity">
+    <a
+      href={href}
+      {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className="hover:opacity-80 transition-opacity"
+    >
       {content}
     </a>
   ) : (

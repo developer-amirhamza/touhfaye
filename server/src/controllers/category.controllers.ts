@@ -94,7 +94,7 @@ export const deleteCategory = async(req:Request, res:Response)=>{
 export const getCategoryBySlug = async(req:Request, res:Response)=>{
     try {
         const {slug} = req.body;
-        const category = await prisma.category.findFirst({where:{slug}, include:{products:true}})
+        const category = await prisma.category.findFirst({where:{slug}, include:{products:{ where: { isActive: true, deletedAt: null } }}})
         if(!category) return errorHandler(res,404, "The category not found")
         return errorHandler(res,200, "The category gotten successfully!",false,category);
     } catch (error:any) {
@@ -104,7 +104,7 @@ export const getCategoryBySlug = async(req:Request, res:Response)=>{
 
 export const getAllCategories = async(req:Request, res:Response)=>{
     try {
-        const categories = await prisma.category.findMany({ orderBy:{"title":"asc"},include:{products:true}})
+        const categories = await prisma.category.findMany({ orderBy:{"title":"asc"},include:{products:{ where: { isActive: true, deletedAt: null } }}})
         if(!categories) return errorHandler(res,404, "The category not found")
         return errorHandler(res,200, "The category gotten successfully!",false,categories);
     } catch (error:any) {

@@ -504,9 +504,10 @@ export const searchProducts = async (req: AuthRequest, res: Response) => {
       ];
     }
 
-    // Category filter — `category` is the Category id.
+    // Category filter — `category` is the Category id, or its slug so links
+    // like /products?category=candles work.
     if (category && typeof category === "string") {
-      where.categoryId = category;
+      where.category = { is: { OR: [{ id: category }, { slug: category }] } };
     }
 
     // Subcategory filter — `subcategory` is the Subcategory id.
