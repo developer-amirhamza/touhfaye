@@ -7,6 +7,7 @@ import Loader from "@/app/(main)/components/UI/Loader";
 import Breadcrumb from "@/app/(main)/components/UI/Breadcrumb";
 import FaqAccordion, { FaqItem } from "@/app/(main)/components/UI/FaqAccordion";
 import { useTranslation } from "@/i18n/useTranslation";
+import { DEFAULT_FAQS } from "@/config/defaultFaqs";
 
 export default function FaqPage() {
   const { t } = useTranslation();
@@ -18,9 +19,12 @@ export default function FaqPage() {
     const fetchFaqs = async () => {
       try {
         const res = await Axios({ ...SummeryApi.getFaqs, params: { surface: "FAQ_PAGE" } });
-        if (res.data?.success) setFaqs(res.data.data);
+        // Fall back to the built-in answers until FAQs are added in admin.
+        const fromAdmin: FaqItem[] = res.data?.success ? res.data.data || [] : [];
+        setFaqs(fromAdmin.length > 0 ? fromAdmin : DEFAULT_FAQS);
       } catch (error) {
         AxiosToastError(error);
+        setFaqs(DEFAULT_FAQS);
       } finally {
         setLoading(false);
       }

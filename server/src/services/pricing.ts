@@ -1,3 +1,4 @@
+import { prisma } from "../lib/prisma";
 // Product pricing: either a single retail price (with an optional %
 // discount), or a set of independently-priced variants — different sizes,
 // weights, or pack/combo/bundle options, each with its own price, shown as
@@ -57,5 +58,28 @@ export const attachDisplayPrices = <T extends { price: number; discount?: number
     const displayPrice =
       variants.length > 0 ? Math.min(...variants.map((v) => v.price)) : resolveProductPrice(p);
     return { ...p, displayPrice };
+  });
+};
+
+// Per-product review summary for card views, in one grouped query: lets a
+// card show its own stars, or none at all when it has no reviews yet.
+export const attachRatings = async <T extends { id: string }>(
+  products: T[]
+): Promise<(T & { averageRating: number; reviewCount: number })[]> => {
+  if (products.length === 0) return [];
+  const rows = await prisma.reviews.groupBy({
+    by: ["productId"],
+    where: { productId: { in: products.map((p) => p.id) } },
+    _avg: { rating: true },
+    _count: { _all: true },
+  });
+  const byId = new Map(rows.map((r) => [r.productId, r]));
+  return products.map((p) => {
+    const r = byId.get(p.id);
+    return {
+      ...p,
+      averageRating: r?._avg.rating ? Math.round(r._avg.rating * 10) / 10 : 0,
+      reviewCount: r?._count._all ?? 0,
+    };
   });
 };

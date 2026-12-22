@@ -8,6 +8,7 @@ import { FaFacebookF, FaFacebookMessenger, FaInstagram } from "react-icons/fa";
 import { SummeryApi } from "@/app/common/SummeryApi";
 import Axios from "@/utils/Axios";
 import AxiosToastError from "@/utils/AxiosToastError";
+import Link from "next/link";
 import { useTranslation } from "@/i18n/useTranslation";
 import { SHOP_EMAIL, SHOP_FACEBOOK_URL, SHOP_INSTAGRAM_URL, SHOP_MESSENGER_URL, SHOP_PHONE_DISPLAY, SHOP_PHONE_TEL, SHOP_WHATSAPP_URL } from "@/config/contact";
 
@@ -142,6 +143,9 @@ const ContactUs = () => {
               <span className="inline-block text-sm font-semibold text-secondary">
                 {t('contact.corporateGiftingNote')}
               </span>
+              <Link href="/corporate" className="block mt-3 text-sm text-secondary underline underline-offset-4">
+                {t('corporate.formTitle')} →
+              </Link>
             </div>
           </div>
 

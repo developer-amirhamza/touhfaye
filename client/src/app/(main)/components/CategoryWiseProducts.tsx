@@ -116,7 +116,7 @@ const CategoryWiseProductDisplay: React.FC = () => {
                         : visible.map((product, index) =>{
                             return(
                                 <motion.div
-                                key={index}
+                                key={product.id}
                                 initial={{
                             opacity:0,
                             x:0,
@@ -128,12 +128,14 @@ const CategoryWiseProductDisplay: React.FC = () => {
                             y:0,
                             transition:{
                                 type:"tween",
-                                delay:index * 0.2,
+                                // Short, capped stagger: the old 0.2s × index left
+                                // most of the grid blank while scrolling past it.
+                                delay:Math.min(index, 4) * 0.05,
                                 duration:0.3,
                                 ease:[0.25,0.25,0.25,0.75]
                             }
                         }}
-                        viewport={{once:false,amount:0.2}} custom={index}
+                        viewport={{once:true,amount:0.1}} custom={index}
                                 className="">
                                     <ProductCard key={product.id} data={product} />
                                 </motion.div>

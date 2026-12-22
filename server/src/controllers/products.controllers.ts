@@ -3,7 +3,7 @@ import { optionalText, textList } from "../utils/optionalText";
 import { Prisma } from "@prisma/client";
 import { errorHandler } from "../utils/errorHandler";
 import { prisma } from "../lib/prisma";
-import { attachDisplayPrices } from "../services/pricing";
+import { attachDisplayPrices, attachRatings } from "../services/pricing";
 import { parseFiniteNumber, parseNonNegativeInteger, parsePagination } from "../utils/validation";
 import { PRODUCT_COLLECTION_TAGS } from "../constants/productCollections";
 
@@ -395,7 +395,7 @@ export const getProductsBySubcategory = async (req: AuthRequest, res: Response) 
       orderBy: [{ position: "asc" }, { createdAt: "desc" }],
       include: { category: true, subcategory: true },
     });
-    const withPrices = attachDisplayPrices(products);
+    const withPrices = await attachRatings(attachDisplayPrices(products));
     return errorHandler(res, 200, "Products fetched", false, withPrices);
   } catch (error: any) {
     return errorHandler(res, 500, error.message || "internal server error");
@@ -410,7 +410,7 @@ export const getAllProductDetails = async (req: AuthRequest, res: Response) => {
             orderBy: [{ position: "asc" }, { createdAt: "desc" }],
         });
         if (!allProducts) return errorHandler(res, 404, "Products not found!");
-        const withPrices = attachDisplayPrices(allProducts);
+        const withPrices = await attachRatings(attachDisplayPrices(allProducts));
         return errorHandler(res, 200, "The product got successfully!", false, withPrices);
     } catch (error: any) {
         return errorHandler(res, 500, error.message || "Internal server error!", true);
@@ -558,7 +558,7 @@ export const searchProducts = async (req: AuthRequest, res: Response) => {
     ]);
 
     const totalNoPage = Math.ceil(totalCount / take);
-    const withPrices = attachDisplayPrices(products);
+    const withPrices = await attachRatings(attachDisplayPrices(products));
 
     res.json({
       success: true,
@@ -581,7 +581,7 @@ export const getProductsByCategory = async (req: AuthRequest, res: Response) => 
             where: { categoryId: id, isActive: true, deletedAt: null },
             orderBy: [{ position: "asc" }, { createdAt: "desc" }],
         });
-        const withPrices = attachDisplayPrices(products);
+        const withPrices = await attachRatings(attachDisplayPrices(products));
         return errorHandler(res, 200, "Products fetched", false, withPrices);
     } catch (error: any) {
         return errorHandler(res, 500, error.message);

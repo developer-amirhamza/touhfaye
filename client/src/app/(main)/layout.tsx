@@ -3,6 +3,7 @@
 import CursorEffects from "./components/CursorEffects";
 import Footer from "./components/Footer";
 import Header from "./components/Header";
+import FloatingChat from "./components/FloatingChat";
 
 export default function MainLayout({
   children,
@@ -14,6 +15,7 @@ export default function MainLayout({
       {/* <CursorEffects /> */}
       {children}
       <Footer />
+      <FloatingChat />
     </>
   );
 }

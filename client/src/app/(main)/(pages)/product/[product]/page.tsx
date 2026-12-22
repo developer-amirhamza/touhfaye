@@ -2,14 +2,14 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
 import Axios from '@/utils/Axios';
 import AxiosToastError from '@/utils/AxiosToastError';
 import { SummeryApi } from '@/app/common/SummeryApi';
 import { DisplayPriceInBdt } from '@/utils/DisplayPriceInBdt';
-import { getDisplayPrice } from '@/utils/PriceWithDiscount';
+import { discountSavings, getDisplayPrice } from '@/utils/PriceWithDiscount';
 import { validURLConvert } from '@/utils/validURLConvart';
 import StarRating from '@/utils/StartRating';
 import { fetchProductReviews, addReview, updateReview, deleteReview } from '@/redux/slices/reviewSlice';
@@ -18,14 +18,16 @@ import FavoriteButton from '@/app/(main)/components/UI/FavoriteButton';
 import FaqAccordion, { FaqItem } from '@/app/(main)/components/UI/FaqAccordion';
 import { addToCart } from '@/redux/slices/cartSlice';
 import { useTranslation } from '@/i18n/useTranslation';
-import { FaWhatsapp } from 'react-icons/fa';
+import { FaFacebookMessenger, FaWhatsapp } from 'react-icons/fa';
 import { IoCallOutline } from 'react-icons/io5';
-import { SHOP_PHONE_TEL, SHOP_WHATSAPP } from '@/config/contact';
+import { DELIVERY_COST_DHAKA, DELIVERY_COST_OUTSIDE, FREE_DELIVERY_THRESHOLD, SHOP_MESSENGER_URL, SHOP_PHONE_TEL, SHOP_WHATSAPP } from '@/config/contact';
+import { trackEvent } from '@/utils/metaPixel';
 
 
 const ProductDetailsPage = () => {
     const { t, formatDate, localized, localizedList } = useTranslation();
     const params = useParams();
+    const router = useRouter();
     // Standing gifting-policy accordion, shown on every product (not fetched).
     const infoAccordion: FaqItem[] = [
         { id: 'shipping', question: t('product.info.shippingQ'), answer: t('product.info.shippingA') },
@@ -78,8 +80,15 @@ const ProductDetailsPage = () => {
                 data: { id },
             });
             if (response.data?.success) {
-                setData(response.data?.data);
-                setSelectedVariantLabel(response.data?.data?.variants?.[0]?.label ?? '');
+                const product = response.data?.data;
+                setData(product);
+                setSelectedVariantLabel(product?.variants?.[0]?.label ?? '');
+                trackEvent('ViewContent', {
+                    content_ids: [product.id],
+                    content_name: product.title,
+                    content_type: 'product',
+                    value: Number(product.variants?.[0]?.price ?? getDisplayPrice(product)),
+                });
                 setSwatchIndex(response.data?.data?.swatches?.length ? 0 : null);
             }
         } catch (error) {
@@ -120,14 +129,28 @@ const ProductDetailsPage = () => {
             .catch(() => setRelated([]));
     }, [data.categoryId, productId]);
 
-    const handleAddToBag = async () => {
+    // "Order now" adds to the bag and goes straight to checkout; "Add to bag"
+    // stays on the page.
+    const handleAddToBag = async (goToCheckout = false) => {
         if (addingToBag) return;
         setAddingToBag(true);
         try {
             const swatchName = swatchIndex !== null ? data.swatches?.[swatchIndex]?.name : undefined;
             const resultAction = await dispatch(addToCart({ productId: data.id, quantity: qty, variantLabel: selectedVariantLabel || undefined, swatchLabel: swatchName || undefined }));
             if (addToCart.fulfilled.match(resultAction)) {
-                toast.success(t('cart.addedToBag'));
+                const variant = data.variants?.find((v: any) => v.label === selectedVariantLabel);
+                trackEvent('AddToCart', {
+                    content_ids: [data.id],
+                    content_name: data.title,
+                    content_type: 'product',
+                    num_items: qty,
+                    value: Number(variant ? variant.price : getDisplayPrice(data)) * qty,
+                });
+                if (goToCheckout) {
+                    router.push('/checkout');
+                } else {
+                    toast.success(t('cart.addedToBag'));
+                }
             } else {
                 toast.error((resultAction.payload as string) || t('cart.addFailed'));
             }
@@ -284,7 +307,7 @@ const ProductDetailsPage = () => {
                         )}
                         {data.discount > 0 && (
                             <span className="absolute top-3.5 left-3.5 bg-secondary text-background text-sm font-semibold px-3.5 py-1.5">
-                                {t('product.saveDiscount')} {data.discount}%
+                                {t('product.takaOff').replace('{amount}', DisplayPriceInBdt(discountSavings(data)))}
                             </span>
                         )}
                     </div>
@@ -305,16 +328,18 @@ const ProductDetailsPage = () => {
                     )}
                     <h1 className="font-secondary text-4xl leading-[1.12] mt-3 text-title font-normal">{localized(data, 'title')}</h1>
 
-                    <div
-                        role="button"
-                        tabIndex={0}
-                        onClick={() => document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth' })}
-                        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth' })}
-                        className="flex items-center gap-2.5 mt-3.5 cursor-pointer w-fit"
-                    >
-                        <StarRating rating={averageRating} readOnly size={16} />
-                        <span className="text-paragraph text-[13px] font-light">{averageRating.toFixed(1)} · {totalReviews} {t('product.reviewsSuffix')}</span>
-                    </div>
+                    {totalReviews > 0 && (
+                        <div
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth' })}
+                            onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth' })}
+                            className="flex items-center gap-2.5 mt-3.5 cursor-pointer w-fit"
+                        >
+                            <StarRating rating={averageRating} readOnly size={16} />
+                            <span className="text-paragraph text-[13px] font-light">{averageRating.toFixed(1)} · {totalReviews} {t('product.reviewsSuffix')}</span>
+                        </div>
+                    )}
 
                     <div className="flex items-baseline gap-3.5 mt-3.5 flex-wrap">
                         <div className="text-2xl text-title">{DisplayPriceInBdt(finalPrice)}</div>
@@ -373,7 +398,8 @@ const ProductDetailsPage = () => {
 
                     {data.variants?.length > 0 ? (
                         <div className="mt-6">
-                            <div className="text-[11px] tracking-[.2em] text-title">{t('product.size')}</div>
+                            {/* Variants can be sizes, scents or sets — the heading stays neutral. */}
+                            <div className="text-[11px] tracking-[.2em] text-title">{t('product.chooseOption')}</div>
                             <div className="flex gap-2.5 mt-3 flex-wrap">
                                 {data.variants.map((variant: any) => (
                                     <button
@@ -428,37 +454,58 @@ const ProductDetailsPage = () => {
                                 </div>
                                 <button
                                     type="button"
-                                    onClick={handleAddToBag}
+                                    onClick={() => handleAddToBag(true)}
                                     disabled={addingToBag}
-                                    className="flex-1 min-w-55 h-12.5 bg-secondary hover:bg-secondary-hover text-background flex items-center justify-center text-[11.5px] tracking-[.18em] transition-colors disabled:opacity-70"
+                                    className="flex-1 min-w-55 h-12.5 bg-secondary hover:bg-secondary-hover text-background flex items-center justify-center text-[13px] tracking-[.08em] transition-colors disabled:opacity-70"
                                 >
-                                    {addingToBag ? t('product.adding') : `${t('product.addToBag')} — ${DisplayPriceInBdt(finalPrice * qty)}`}
+                                    {addingToBag ? t('product.adding') : `${t('product.buyNow')} — ${DisplayPriceInBdt(finalPrice * qty)}`}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => handleAddToBag(false)}
+                                    disabled={addingToBag}
+                                    className="w-full h-12 border border-secondary text-secondary hover:bg-secondary/10 flex items-center justify-center text-[12.5px] tracking-[.08em] transition-colors disabled:opacity-70"
+                                >
+                                    {t('product.addToBag')}
                                 </button>
                             </>
                         )}
                     </div>
-                    <div className="grid grid-cols-2 gap-3 mt-3">
+                    <div className="grid grid-cols-3 gap-2.5 mt-3">
                         <a
                             href={whatsappHref}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="h-12.5 px-2 bg-[#25D366] hover:bg-[#1EBE5A] text-white flex items-center justify-center gap-2 text-[13px] font-medium transition-colors text-center"
+                            className="min-h-12.5 px-2 py-2 bg-[#25D366] hover:bg-[#1EBE5A] text-white flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-[12px] sm:text-[13px] font-medium leading-tight transition-colors text-center"
                         >
                             <FaWhatsapp size={20} className="shrink-0" />
                             {t('product.orderOnWhatsapp')}
                         </a>
                         <a
+                            href={SHOP_MESSENGER_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="min-h-12.5 px-2 py-2 bg-[#0866FF] hover:bg-[#0756d6] text-white flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-[12px] sm:text-[13px] font-medium leading-tight transition-colors text-center"
+                        >
+                            <FaFacebookMessenger size={18} className="shrink-0" />
+                            {t('product.orderOnMessenger')}
+                        </a>
+                        <a
                             href={`tel:${SHOP_PHONE_TEL}`}
-                            className="h-12.5 px-2 bg-accent hover:opacity-90 text-white flex items-center justify-center gap-2 text-[13px] font-medium transition-colors text-center"
+                            className="min-h-12.5 px-2 py-2 bg-accent hover:opacity-90 text-white flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-[12px] sm:text-[13px] font-medium leading-tight transition-colors text-center"
                         >
                             <IoCallOutline size={19} className="shrink-0" />
                             {t('product.callForOrder')}
                         </a>
                     </div>
-                    <div className="flex items-center gap-2.5 text-[12.5px] text-accent font-light mt-3.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
-                        {t('product.giftWrapDispatchNote')}
-                    </div>
+
+                    {/* Delivery terms — same constants the checkout charges with. */}
+                    <ul className="mt-4 border border-primary-hover bg-white/60 px-4 py-3.5 flex flex-col gap-1.5 text-[13px] text-paragraph font-light">
+                        <li>🚚 {t('product.deliveryDhaka').replace('{price}', DisplayPriceInBdt(DELIVERY_COST_DHAKA))}</li>
+                        <li>📦 {t('product.deliveryOutside').replace('{price}', DisplayPriceInBdt(DELIVERY_COST_OUTSIDE))}</li>
+                        <li>💵 {t('product.codFreeWrap')}</li>
+                        <li className="text-secondary font-normal">🎁 {t('product.freeDeliveryOver').replace('{amount}', DisplayPriceInBdt(FREE_DELIVERY_THRESHOLD))}</li>
+                    </ul>
 
                     <div className="mt-7.5 border-t border-primary-hover pt-5">
                         <FaqAccordion faqs={infoAccordion} />

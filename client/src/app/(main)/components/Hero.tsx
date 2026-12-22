@@ -1,52 +1,55 @@
 "use client"
 import React from 'react'
 import Link from 'next/link'
+import { FaFacebookMessenger } from 'react-icons/fa'
 import { useTranslation } from '@/i18n/useTranslation'
+import { SHOP_MESSENGER_URL } from '@/config/contact'
 
+// Text sits beside the video, never on top of it: the video carries its own
+// burned-in Bangla caption along the bottom, so it is shown at its native
+// 16:9 ratio (no cropping) and nothing overlaps it.
 const Hero = () => {
     const { t } = useTranslation()
     return (
-        <section className="relative min-h-140 md:min-h-160 flex items-center overflow-hidden bg-primary">
-            <video
-                className="absolute inset-0 w-full h-full object-cover"
-                src="/touhfaye/gift-box-1.mp4"
-                autoPlay
-                loop
-                muted
-                playsInline
-            />
-            <div
-                className="absolute inset-0"
-                // style={{ background: "linear-gradient(90deg, rgba(10,20,14,.62) 0%, rgba(10,20,14,.4) 35%, rgba(10,20,14,.15) 100%)" }}
-            />
-
-            {/* <div className="relative z-10 container mx-auto px-6 py-18 w-full">
-                <div className="px-9 py-10 max-w-[460px] bg-black/10 rounded-xl  border border-primary">
-                    <span className="inline-block border border-accent-light text-accent-light text-[10px] tracking-[.2em] px-3 py-1.5">
-                        {t('home.newStock')}
-                    </span>
-                    <h1 className="font-secondary text-4xl sm:text-5xl leading-[1.08] mt-4 text-secondary-light">
+        <section className="bg-primary">
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-center">
+                <div className="order-2 lg:order-1 px-6 sm:px-10 lg:pl-[max(1.5rem,calc((100vw-1280px)/2+1.5rem))] lg:pr-12 py-10 lg:py-14">
+                    <h1 className="font-secondary text-[32px] sm:text-[42px] xl:text-5xl leading-[1.2] text-title">
                         {t('home.heroTitle')}
                     </h1>
-                    <p className="text-[15px] leading-relaxed text-secondary-light/85 font-light mt-4">
+                    <p className="text-[15px] leading-relaxed text-paragraph font-light mt-4 max-w-[46ch]">
                         {t('home.heroSubtitle')}
                     </p>
-                    <div className="flex gap-3 mt-6 flex-wrap">
+                    <div className="flex gap-3 mt-7 flex-wrap">
                         <Link
-                            href="/products"
-                            className="bg-secondary hover:bg-secondary-hover text-background px-8 py-4 text-[11px] tracking-[.18em] transition-colors"
+                            href="/products?category=candles"
+                            className="bg-secondary hover:bg-secondary-hover text-background px-7 py-4 text-[12px] tracking-[.12em] transition-colors"
                         >
-                            {t('home.shopTheCollection')}
+                            {t('home.heroShopCandles')}
                         </Link>
-                        <Link
-                            href="/products?category=gift-sets"
-                            className="border border-secondary-light text-secondary-light hover:bg-white/10 px-6 py-4 text-[11px] tracking-[.18em] transition-colors"
+                        <a
+                            href={SHOP_MESSENGER_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 border border-secondary text-secondary hover:bg-secondary/10 px-6 py-4 text-[12px] tracking-[.12em] transition-colors"
                         >
-                            {t('home.giftSets')}
-                        </Link>
+                            <FaFacebookMessenger size={15} />
+                            {t('home.heroOrderMessenger')}
+                        </a>
                     </div>
                 </div>
-            </div> */}
+                <div className="order-1 lg:order-2 relative aspect-video w-full overflow-hidden bg-black/5">
+                    <video
+                        className="absolute inset-0 w-full h-full object-cover"
+                        src="/touhfaye/gift-box-1.mp4"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        aria-hidden="true"
+                    />
+                </div>
+            </div>
         </section>
     )
 }

@@ -6,6 +6,7 @@ import { fetchCart, updateCartItem, deleteCartItem } from "@/redux/slices/cartSl
 import { DisplayPriceInBdt } from "@/utils/DisplayPriceInBdt";
 import Link from "next/link";
 import { useTranslation } from "@/i18n/useTranslation";
+import FreeDeliveryProgress from "../../components/UI/FreeDeliveryProgress";
 
 export default function CartPage() {
   const { t, localized } = useTranslation();
@@ -104,6 +105,7 @@ export default function CartPage() {
               <span className="text-[13px] tracking-[.14em] text-secondary-light/70">{t('cart.total')}</span>
               <span className="font-secondary text-2xl text-accent-light">{DisplayPriceInBdt(subtotal)}</span>
             </div>
+            <FreeDeliveryProgress subtotal={subtotal} className="mt-5 bg-primary p-3.5" />
             <Link
               href="/checkout"
               className="block text-center mt-5 bg-accent-light text-secondary hover:bg-accent h-13 leading-13 text-[11.5px] tracking-[.18em] transition-colors"

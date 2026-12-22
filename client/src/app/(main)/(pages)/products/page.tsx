@@ -11,7 +11,7 @@ import AxiosToastError from '@/utils/AxiosToastError';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import Link from 'next/link';
 import { DisplayPriceInBdt } from '@/utils/DisplayPriceInBdt';
-import { getDisplayPrice } from '@/utils/PriceWithDiscount';
+import { discountSavings, getDisplayPrice } from '@/utils/PriceWithDiscount';
 import { validURLConvert } from '@/utils/validURLConvart';
 import AddToCartButton from '../../components/UI/AddToCartBtn';
 import FavoriteButton from '../../components/UI/FavoriteButton';
@@ -63,7 +63,9 @@ const ProductsContent = () => {
     const PRICE_CEILING = 3000;
 
     const [products, setProducts] = useState<Product[]>([]);
-    const [loading, setLoading] = useState(false);
+    // Starts true: the first paint is the skeleton, not "0 products / nothing matches".
+    const [loading, setLoading] = useState(true);
+    const [totalCount, setTotalCount] = useState<number | null>(null);
     const [page, setPage] = useState(1);
     const [totalPage, setTotalPage] = useState(1);
     const [hasMore, setHasMore] = useState(true);
@@ -144,6 +146,7 @@ const ProductsContent = () => {
             }
             setTotalPage(totalPages);
             setHasMore(page < totalPages);
+            setTotalCount(typeof response.data?.totalCount === 'number' ? response.data.totalCount : null);
         } catch (error) {
             AxiosToastError(error);
         } finally {
@@ -372,7 +375,9 @@ const ProductsContent = () => {
                     <div className="flex justify-between items-center gap-4 mb-5 flex-wrap">
                         <div className="text-base text-text">
                             {textSearch ? `${translate('shop.searchResultsFor')} "${textSearch}" — ` : ''}
-                            {products.length}{totalPage > 1 && !loading ? '+' : ''} {translate('home.productsSuffix')}
+                            {loading && page === 1
+                                ? <span className="inline-block align-middle h-4 w-20 rounded bg-secondary-light animate-pulse" />
+                                : <>{totalCount ?? products.length}{totalCount === null && totalPage > 1 ? '+' : ''} {translate('home.productsSuffix')}</>}
                         </div>
                         <div className="flex gap-2 items-center flex-wrap">
                             <span className="text-sm text-text">{translate('shop.sort')}</span>
@@ -438,7 +443,7 @@ const ProductsContent = () => {
                                                     <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 pointer-events-none">
                                                         {hasDiscount && (
                                                             <span className="bg-background text-[9.5px] tracking-[.16em] px-2.25 py-1.5 text-accent">
-                                                                {discount}% {translate('shop.percentOff')}
+                                                                {translate('product.takaOff').replace('{amount}', DisplayPriceInBdt(discountSavings(product)))}
                                                             </span>
                                                         )}
                                                         {product.isFeatured && !hasDiscount && (

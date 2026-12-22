@@ -29,7 +29,9 @@ import { TranslationKey } from '@/i18n/translations';
 // fallback/key for anything not yet in the dictionary.
 const NAV_LINKS: { label: string; href: string; labelKey: TranslationKey }[] = [
     { label: 'Stories', href: '/blog', labelKey: 'header.stories' },
-    { label: 'Events', href: '/events', labelKey: 'header.events' },
+    // The events page is empty for now; corporate/bulk gifting is what
+    // people actually ask about (website audit P3-2).
+    { label: 'Corporate gifting', href: '/corporate', labelKey: 'footer.link.corporateGifting' },
     { label: 'FAQ', href: '/faq', labelKey: 'header.faq' },
     { label: 'Contact us', href: '/contact-us', labelKey: 'header.contactUs' },
 ]
@@ -198,7 +200,7 @@ const Header = () => {
                     </div>
 
                     {/* Center — logo */}
-                    <Link href="/" className="shrink-0 flex items-center justify-self-center">
+                    <Link href="/" aria-label="Touhfaye" className="shrink-0 flex items-center justify-self-center rounded-sm">
                         <Image
                             src={logo}
                             alt="Touhfaye"

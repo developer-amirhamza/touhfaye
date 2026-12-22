@@ -33,9 +33,13 @@ const CategoryCircles = () => {
                             />
                         </div>
                         <div className="font-secondary text-lg text-title mt-4">{localized(cat, 'title')}</div>
-                        <div className="text-[12px] text-accent font-light mt-1.5">
-                            {cat.products?.length ?? 0} {t('home.productsSuffix')}
-                        </div>
+                        {/* Counts only live, active products (server-side); an empty
+                            category shows no "0 products" line. */}
+                        {(cat.products?.length ?? 0) > 0 && (
+                            <div className="text-[12px] text-accent font-light mt-1.5">
+                                {cat.products!.length} {t('home.productsSuffix')}
+                            </div>
+                        )}
                     </Link>
                 ))}
             </div>

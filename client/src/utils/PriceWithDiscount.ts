@@ -31,3 +31,13 @@ export const getDisplayPrice = (product: {
     }
     return PriceWithDiscount(product.price, product.discount);
 };
+
+// Taka saved by the product's percentage discount — shown on badges as
+// "৳50 ছাড়", which shoppers read faster than "9% OFF". 0 when no discount.
+export const discountSavings = (product: { price?: number | string; discount?: number | string } | null | undefined): number => {
+    if (!product) return 0;
+    const price = Number(product.price ?? 0);
+    const discount = Number(product.discount ?? 0);
+    if (!(discount > 0) || !(price > 0)) return 0;
+    return price - PriceWithDiscount(price, discount);
+};

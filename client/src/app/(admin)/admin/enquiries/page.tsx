@@ -48,10 +48,10 @@ export default function AdminEnquiriesPage() {
   return (
     <div className="p-6">
       <h1 className="text-2xl font-bold text-gray-900 mb-1">Enquiries</h1>
-      <p className="text-sm text-gray-500 mb-5">Funding support and trade enquiries.</p>
+      <p className="text-sm text-gray-500 mb-5">Messages from the contact form and corporate gifting requests.</p>
 
       <div className="flex gap-2 mb-4">
-        {["ALL", "GENERAL"].map((t) => (
+        {["ALL", "GENERAL", "CORPORATE"].map((t) => (
           <button
             key={t}
             onClick={() => setTypeFilter(t)}
@@ -87,6 +87,7 @@ export default function AdminEnquiriesPage() {
                     {e.name || "—"} {e.email && <span className="text-gray-400">· {e.email}</span>}
                     {e.phone && <span className="text-gray-400"> · {e.phone}</span>}
                   </p>
+                  {e.company && <p className="text-sm text-gray-600 mt-1"><b>Company:</b> {e.company}</p>}
                   {e.participantNeed && <p className="text-sm text-gray-600 mt-1"><b>Need:</b> {e.participantNeed}</p>}
                   {e.availableFunding && <p className="text-sm text-gray-600"><b>Funding:</b> {e.availableFunding}</p>}
                   {e.message && <p className="text-sm text-gray-600 mt-1">{e.message}</p>}

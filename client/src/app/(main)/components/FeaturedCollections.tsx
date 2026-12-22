@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Axios from '@/utils/Axios';
 import { SummeryApi } from '@/app/common/SummeryApi';
 import { DisplayPriceInBdt } from '@/utils/DisplayPriceInBdt';
-import { getDisplayPrice } from '@/utils/PriceWithDiscount';
+import { discountSavings, getDisplayPrice } from '@/utils/PriceWithDiscount';
 import { validURLConvert } from '@/utils/validURLConvart';
 import FavoriteButton from './UI/FavoriteButton';
 import { useTranslation } from '@/i18n/useTranslation';
@@ -61,9 +61,11 @@ interface FeaturedCollectionsProps {
     // Bestsellers/Combo Packages in their original spot, without fetching
     // or rendering the same tag twice.
     tags?: Array<(typeof SECTIONS)[number]['tag']>;
+    // Cards per strip (the home page shows a tight row of 4).
+    limit?: number;
 }
 
-const FeaturedCollections: React.FC<FeaturedCollectionsProps> = ({ tags }) => {
+const FeaturedCollections: React.FC<FeaturedCollectionsProps> = ({ tags, limit = 8 }) => {
     const { t, localized } = useTranslation();
     const [byTag, setByTag] = useState<Record<string, any[]>>({});
     const sections = tags ? SECTIONS.filter((s) => tags.includes(s.tag)) : SECTIONS;
@@ -72,7 +74,7 @@ const FeaturedCollections: React.FC<FeaturedCollectionsProps> = ({ tags }) => {
         let cancelled = false;
         Promise.all(
             sections.map((s) =>
-                Axios({ ...SummeryApi.searchProduct, params: { collectionTag: s.tag, limit: 8 } })
+                Axios({ ...SummeryApi.searchProduct, params: { collectionTag: s.tag, limit } })
                     .then((res) => [s.tag, res.data?.success ? res.data.data : []] as const)
                     .catch(() => [s.tag, []] as const)
             )
@@ -82,7 +84,7 @@ const FeaturedCollections: React.FC<FeaturedCollectionsProps> = ({ tags }) => {
         });
         return () => { cancelled = true; };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [tags?.join(',')]);
+    }, [tags?.join(','), limit]);
 
     const sectionsWithProducts = sections.filter((s) => (byTag[s.tag]?.length ?? 0) > 0);
     if (sectionsWithProducts.length === 0) return null;
@@ -116,12 +118,12 @@ const FeaturedCollections: React.FC<FeaturedCollectionsProps> = ({ tags }) => {
                                                 </Link>
                                                 {hasDiscount && (
                                                     <span className="absolute top-3 left-3 bg-secondary text-background text-[10.5px] tracking-[.04em] font-medium px-1.75 py-1">
-                                                        {p.discount}% OFF
+                                                        {t('product.takaOff').replace('{amount}', DisplayPriceInBdt(discountSavings(p)))}
                                                     </span>
                                                 )}
                                                 <FavoriteButton product={p} size={20} className="absolute top-2.5 right-2.5 text-secondary" />
                                             </div>
-                                            <Link href={url} className="text-[15.5px] text-title mt-4.5 w-full px-4 truncate">
+                                            <Link href={url} className="text-[15.5px] leading-snug text-title mt-4.5 w-full px-4 line-clamp-2 min-h-[2.75em]">
                                                 {localized(p, 'title')}
                                             </Link>
                                             <div className="flex gap-2.5 items-baseline justify-center mt-2 text-[15.5px] text-title">
