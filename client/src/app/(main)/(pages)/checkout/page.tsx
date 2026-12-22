@@ -10,6 +10,8 @@ import toast from "react-hot-toast";
 import LocationSelect from "../../components/UI/LocationSelect";
 import { useTranslation } from "@/i18n/useTranslation";
 import { TranslationKey } from "@/i18n/translations";
+import { DELIVERY_COST_DHAKA, DELIVERY_COST_OUTSIDE, FREE_DELIVERY_THRESHOLD, MFS_ACCOUNT_TYPE, MFS_NUMBER } from "@/config/contact";
+import { trackEvent } from "@/utils/metaPixel";
 
 interface FormData {
   firstName: string;
@@ -26,16 +28,23 @@ interface FormData {
 type PayMethod = "COD" | "BKASH" | "NAGAD";
 type DeliveryArea = "DHAKA" | "OUTSIDE";
 
-const FREE_DELIVERY_THRESHOLD = 3000;
-const DELIVERY_COST_DHAKA = 70;
-const DELIVERY_COST_OUTSIDE = 130;
-
+// bKash/Nagad stay hidden until the shop's number is set in config/contact.ts,
+// so customers are never asked to pay without being told where.
 const PAY_METHODS: { value: PayMethod; labelKey: TranslationKey; noteKey: TranslationKey }[] = [
   { value: "COD", labelKey: "checkout.cashOnDelivery", noteKey: "checkout.cashOnDeliveryNote" },
-  { value: "BKASH", labelKey: "checkout.bkash", noteKey: "checkout.mfsNote" },
-  { value: "NAGAD", labelKey: "checkout.nagad", noteKey: "checkout.mfsNote" },
-  // { value: "CARD", label: "Pay by card", note: "Secure card payment via Stripe." },
+  ...(MFS_NUMBER
+    ? [
+        { value: "BKASH" as const, labelKey: "checkout.bkash" as TranslationKey, noteKey: "checkout.mfsNote" as TranslationKey },
+        { value: "NAGAD" as const, labelKey: "checkout.nagad" as TranslationKey, noteKey: "checkout.mfsNote" as TranslationKey },
+      ]
+    : []),
 ];
+
+// Bangladeshi mobile numbers: 01[3-9] + 8 digits, optionally written with +88/88.
+const normalizePhone = (raw: string) => {
+  const digits = raw.replace(/[^\d]/g, "").replace(/^88(?=01)/, "");
+  return /^01[3-9]\d{8}$/.test(digits) ? digits : null;
+};
 
 const CheckoutPage = () => {
   const { t, localized } = useTranslation();
@@ -82,6 +91,19 @@ const CheckoutPage = () => {
     }
   }, [cartStatus, dispatch]);
 
+  // InitiateCheckout once per visit, when the bag has loaded.
+  const checkoutTracked = React.useRef(false);
+  useEffect(() => {
+    if (checkoutTracked.current || !cart?.items.length) return;
+    checkoutTracked.current = true;
+    trackEvent("InitiateCheckout", {
+      value: cart.items.reduce((sum, i) => sum + ((i as any).displayPrice ?? i.product.price) * i.quantity, 0),
+      num_items: cart.items.reduce((n, i) => n + i.quantity, 0),
+      content_ids: cart.items.map((i) => i.product.id),
+      content_type: "product",
+    });
+  }, [cart]);
+
   useEffect(() => {
     if (stripeUrl) {
       window.location.href = stripeUrl;
@@ -104,15 +126,20 @@ const CheckoutPage = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const { firstName, email, phone, addressLine, city, district, union, pincode } = form;
-    if (!firstName || !email || !phone || !addressLine || !city || !district) {
+    if (!firstName || !phone || !addressLine || !district) {
       toast.error(t('checkout.fillContactDelivery'));
+      return;
+    }
+    const mobile = normalizePhone(phone);
+    if (!mobile) {
+      toast.error(t('checkout.invalidPhone'));
       return;
     }
     if ((payMethod === "BKASH" || payMethod === "NAGAD") && (!mfsNumber || !mfsTxnId)) {
       toast.error(t('checkout.fillMfsDetails'));
       return;
     }
-    const shippingAddress = `${addressLine}${union ? `, ${union}` : ""}, ${city}, ${district}${pincode ? `, ${pincode}` : ""}, Bangladesh`;
+    const shippingAddress = [addressLine, union, city, district, pincode, "Bangladesh"].filter(Boolean).join(", ");
 
     setIsSubmitting(true);
     try {
@@ -126,8 +153,8 @@ const CheckoutPage = () => {
           placeOrder({
             firstName,
             lastName: form.lastName,
-            email,
-            phone,
+            email: email.trim() || undefined,
+            phone: mobile,
             shippingAddress,
             orderNote: orderNote || "",
             paymentMethod: payMethod,
@@ -138,6 +165,13 @@ const CheckoutPage = () => {
                 : undefined,
           })
         ).unwrap();
+        trackEvent("Purchase", {
+          value: grandTotal,
+          currency: "BDT",
+          num_items: cart?.items.reduce((n, i) => n + i.quantity, 0) ?? 0,
+          content_ids: cart?.items.map((i) => i.product.id) ?? [],
+          content_type: "product",
+        });
         toast.success(t('checkout.orderPlaced'));
         dispatch(fetchCart());
         router.push("/order/success");
@@ -184,8 +218,8 @@ const CheckoutPage = () => {
               <div className="text-[11px] tracking-[.2em] text-title border-b border-secondary pb-2.5">{t('checkout.contact')}</div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-4">
                 <input name="firstName" placeholder={t('checkout.fullName')} value={form.firstName} onChange={handleInputChange} required className={`${fieldCls} sm:col-span-2`} />
-                <input name="phone" placeholder={t('checkout.mobileNumber')} value={form.phone} onChange={handleInputChange} required className={fieldCls} />
-                <input name="email" type="email" placeholder={t('checkout.email')} value={form.email} onChange={handleInputChange} required className={fieldCls} />
+                <input name="phone" type="tel" inputMode="numeric" autoComplete="tel" placeholder={t('checkout.mobileNumber')} value={form.phone} onChange={handleInputChange} required className={fieldCls} />
+                <input name="email" type="email" autoComplete="email" placeholder={t('checkout.emailOptional')} value={form.email} onChange={handleInputChange} className={fieldCls} />
               </div>
             </div>
 
@@ -251,6 +285,25 @@ const CheckoutPage = () => {
                 })}
               </div>
               {(payMethod === "BKASH" || payMethod === "NAGAD") && (
+                <>
+                <div className="mt-3.5 border border-accent/40 bg-primary px-4 py-3.5 text-[13px] font-light leading-relaxed text-paragraph">
+                  <p>
+                    {t('checkout.mfsInstructions')
+                      .replace('{method}', payMethod === "BKASH" ? t('checkout.bkash') : t('checkout.nagad'))
+                      .replace('{type}', MFS_ACCOUNT_TYPE)
+                      .replace('{number}', MFS_NUMBER)
+                      .replace('{amount}', DisplayPriceInBdt(grandTotal))
+                      .replace('{action}', MFS_ACCOUNT_TYPE === "Merchant" ? t('checkout.makePayment') : t('checkout.sendMoney'))}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => navigator.clipboard?.writeText(MFS_NUMBER).then(() => toast.success(t('checkout.copied')))}
+                    className="mt-2 inline-flex items-center gap-2 border border-secondary px-3 py-1.5 text-xs text-secondary"
+                  >
+                    <span className="font-medium tracking-wide">{MFS_NUMBER}</span>
+                    <span>· {t('checkout.copy')}</span>
+                  </button>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-3.5">
                   <input
                     placeholder={`${payMethod === "BKASH" ? t('checkout.bkash') : t('checkout.nagad')} ${t('checkout.numberPaidFrom')}`}
@@ -265,6 +318,7 @@ const CheckoutPage = () => {
                     className={fieldCls}
                   />
                 </div>
+                </>
               )}
             </div>
 

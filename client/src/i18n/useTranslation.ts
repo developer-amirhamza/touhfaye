@@ -23,6 +23,12 @@ export const useTranslation = () => {
         if (!hydrated) dispatch(hydrateLanguage(loadLanguageFromStorage()));
     }, [hydrated, dispatch]);
 
+    // Keep <html lang> in step with the chosen language (screen readers,
+    // search engines). Every Bangla dialect is written Bangla, so "bn".
+    useEffect(() => {
+        document.documentElement.lang = language === "en" ? "en" : "bn";
+    }, [language]);
+
     const t = useCallback(
         (key: TranslationKey): string => TRANSLATIONS[language][key] ?? TRANSLATIONS.bn[key] ?? key,
         [language]

@@ -80,7 +80,7 @@ export const placeOrder = createAsyncThunk(
         orderData: {
             firstName?: string;
             lastName?: string;
-            email: string;
+            email?: string;
             phone: string;
             orderNote: string;
             shippingAddress: string;

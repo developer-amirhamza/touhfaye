@@ -32,7 +32,6 @@ const LocationSelect: React.FC<LocationSelectProps> = ({ fieldClassName, onChang
     const otherOption = { id: OTHER, name: t('location.otherNotListed') };
     const [geo, setGeo] = useState<GeoData | null>(null);
 
-    const [divisionId, setDivisionId] = useState("");
     const [districtId, setDistrictId] = useState("");
     const [upazilaId, setUpazilaId] = useState("");
     const [upazilaOther, setUpazilaOther] = useState("");
@@ -55,11 +54,14 @@ const LocationSelect: React.FC<LocationSelectProps> = ({ fieldClassName, onChang
     }, []);
 
     const divisions = geo?.divisions ?? [];
-    const districts = geo ? geo.districts.filter((d) => d.division_id === divisionId) : [];
+    // The audit asked for a shorter form: pick the district directly (all 64,
+    // searchable); its division is derived rather than asked for.
+    const districts = geo ? geo.districts : [];
     const upazilas = geo ? geo.upazilas.filter((u) => u.district_id === districtId) : [];
     const unions = geo ? geo.unions.filter((u) => u.upazila_id === upazilaId) : [];
     const hasUnionOptions = unions.length > 0;
 
+    const divisionId = districtsDivision(geo, districtId);
     const divisionName = divisions.find((d) => d.id === divisionId)?.name ?? "";
     const districtName = districts.find((d) => d.id === districtId)?.name ?? "";
     const upazilaName = upazilaId === OTHER
@@ -77,20 +79,6 @@ const LocationSelect: React.FC<LocationSelectProps> = ({ fieldClassName, onChang
     return (
         <>
             <SearchableSelect
-                options={divisions}
-                value={divisionId}
-                onChange={(id) => {
-                    setDivisionId(id);
-                    setDistrictId("");
-                    setUpazilaId(""); setUpazilaOther("");
-                    setUnionId(""); setUnionOther("");
-                }}
-                placeholder={t('location.division')}
-                required
-                className={fieldClassName}
-            />
-
-            <SearchableSelect
                 options={districts}
                 value={districtId}
                 onChange={(id) => {
@@ -99,8 +87,7 @@ const LocationSelect: React.FC<LocationSelectProps> = ({ fieldClassName, onChang
                     setUnionId(""); setUnionOther("");
                 }}
                 placeholder={t('location.district')}
-                disabledPlaceholder={t('location.selectDivisionFirst')}
-                disabled={!divisionId}
+                disabled={!geo}
                 required
                 className={fieldClassName}
             />
@@ -115,7 +102,6 @@ const LocationSelect: React.FC<LocationSelectProps> = ({ fieldClassName, onChang
                 placeholder={t('location.upazila')}
                 disabledPlaceholder={t('location.selectDistrictFirst')}
                 disabled={!districtId}
-                required={upazilaId !== OTHER}
                 className={fieldClassName}
                 footerOption={otherOption}
             />
@@ -125,42 +111,15 @@ const LocationSelect: React.FC<LocationSelectProps> = ({ fieldClassName, onChang
                     placeholder={t('location.enterAreaName')}
                     value={upazilaOther}
                     onChange={(e) => setUpazilaOther(e.target.value)}
-                    required
                     className={`${fieldClassName} sm:col-span-2`}
                 />
             )}
 
-            {hasUnionOptions ? (
-                <SearchableSelect
-                    options={unions}
-                    value={unionId}
-                    onChange={(id) => setUnionId(id)}
-                    placeholder={t('location.union')}
-                    disabledPlaceholder={t('location.selectUpazilaFirst')}
-                    disabled={!upazilaId || upazilaId === OTHER}
-                    className={fieldClassName}
-                    footerOption={otherOption}
-                />
-            ) : (
-                <input
-                    placeholder={t('location.unionWard')}
-                    value={unionOther}
-                    onChange={(e) => setUnionOther(e.target.value)}
-                    disabled={!upazilaId}
-                    className={fieldClassName}
-                />
-            )}
-
-            {hasUnionOptions && unionId === OTHER && (
-                <input
-                    placeholder={t('location.enterUnionName')}
-                    value={unionOther}
-                    onChange={(e) => setUnionOther(e.target.value)}
-                    className={`${fieldClassName} sm:col-span-2`}
-                />
-            )}
         </>
     );
 };
+
+const districtsDivision = (geo: { districts: GeoDistrict[] } | null, districtId: string) =>
+    geo?.districts.find((d) => d.id === districtId)?.division_id ?? "";
 
 export default LocationSelect;

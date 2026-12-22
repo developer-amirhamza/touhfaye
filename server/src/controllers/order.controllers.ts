@@ -44,21 +44,24 @@ export const placeOrder = async (req: AuthRequest, res: Response) => {
         if (!cart || cart.items.length === 0) {
             return errorHandler(res, 404, "The cart is empty!");
         }
-        let email = req.body.email;
+        // Email is optional for guests (most customers order by phone); it is
+        // only used to send the receipt. Order.email stays "" when not given.
+        let email: string = typeof req.body.email === "string" ? req.body.email.trim() : "";
         if (userId) {
             const user = await prisma.user.findUnique({ where: { id: userId } });
             if (!user) {
                 return errorHandler(res, 404, "The user not found!");
             }
-            email = user?.email;
-        } else {
-            if (!email) {
-                return errorHandler(res, 404, "The email field is required!");
-            }
+            email = user?.email || email;
         }
 
         if (!phone || !shippingAddress) {
-            return errorHandler(res, 404, "Phone and Shipping address are required!");
+            return errorHandler(res, 400, "Phone and Shipping address are required!");
+        }
+        // Bangladeshi mobile: 01[3-9] + 8 digits (a leading +88/88 is accepted).
+        const mobile = String(phone).replace(/[^\d]/g, "").replace(/^88(?=01)/, "");
+        if (!/^01[3-9]\d{8}$/.test(mobile)) {
+            return errorHandler(res, 400, "Please enter a valid 11-digit mobile number (01XXXXXXXXX).");
         }
 
         // Funding orders (NDIS / Home Care Package) are completed WITHOUT an
@@ -156,7 +159,7 @@ export const placeOrder = async (req: AuthRequest, res: Response) => {
                     firstName,
                     lastName,
                     orderNote,
-                    phone,
+                    phone: mobile,
                     email,                           // snapshot (user's email or guest's email)
                     subtotal,
                     shippingCost,
