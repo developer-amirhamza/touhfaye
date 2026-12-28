@@ -17,7 +17,7 @@
  */
 const path = require('path');
 const fs = require('fs');
-require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet: true });
 const { PrismaClient } = require('@prisma/client');
 
 const FIELDS = ['titleBn', 'descriptionBn', 'longDescriptionBn', 'keyFeaturesBn', 'swatchLabelBn'];
