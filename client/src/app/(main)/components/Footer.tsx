@@ -1,6 +1,6 @@
 "use client"
 import React from 'react';
-import logo from "@/assets/touhfaye-logo.png";
+import logo from "@/assets/logo/logo-stacked-gold.png";
 import Image from 'next/image';
 import Link from 'next/link';
 import { IoCall, IoMail, IoLogoWhatsapp } from 'react-icons/io5';
@@ -54,9 +54,7 @@ const Footer = () => {
 
                 {/* Brand + contact column */}
                 <div className="flex flex-col gap-5">
-                    <div className="w-28 h-28 rounded-full bg-background flex items-center justify-center overflow-hidden">
-                        <Image src={logo} alt="Touhfaye" className="w-24 h-24 object-contain" />
-                    </div>
+                    <Image src={logo} alt="Touhfaye — Scented Candles" className="w-44 h-auto object-contain -ml-2" />
                     <p className="text-secondary-light/80 text-sm leading-relaxed max-w-[32ch]">
                         {t('footer.tagline')}
                     </p>

@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { IoMenuSharp } from "react-icons/io5";
-import Logo from "@/assets/header-logosr.png";
 import { TbLogout } from "react-icons/tb";
 import { FaRegBell, FaRegEnvelope } from "react-icons/fa";
 import { BsQuestionCircleFill } from "react-icons/bs";

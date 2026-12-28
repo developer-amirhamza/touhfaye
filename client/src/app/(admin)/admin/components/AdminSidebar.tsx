@@ -1,5 +1,6 @@
 "use client"
 import React from "react";
+import adminLogo from "@/assets/logo/logo-lockup-gold.png";
 import { useSelector } from "react-redux";
 import { usePathname } from "next/navigation";
 import { RootState } from "@/redux/store";
@@ -22,7 +23,7 @@ const AdminSidebar: React.FC<Props> = ({ activeSidebar }) => {
         <div className={`flex flex-col w-full h-full bg-[#1a1a18] ${!activeSidebar ? "flex" : "max-sm:hidden"}`}>
             {/* Brand */}
             <Link href="/admin" className="px-6 py-5 border-b border-white/10 block">
-                <span className="font-serif text-xl text-white">Touhfaye</span>
+                <Image src={adminLogo} alt="Touhfaye" className="h-8 w-auto" />
                 <span className={`${activeSidebar ? "block" : "hidden"} text-[10px] uppercase tracking-[0.2em] text-[#c9b89a] mt-1`}>
                     Admin Dashboard
                 </span>

@@ -8,7 +8,6 @@ import { SummeryApi } from '@/app/common/SummeryApi';
 import AxiosToastError from '@/utils/AxiosToastError';
 import Loader from '@/app/(main)/components/UI/Loader';
 import { SITE_URL } from '@/utils/siteConfig';
-import touhfayeLogo from '@/assets/touhfaye-logo.png';
 import { useTranslation } from '@/i18n/useTranslation';
 
 interface FeedbackEntry {
@@ -107,7 +106,7 @@ const EventDetailPage = () => {
     organizer: {
       "@type": "Organization",
       name: "Touhfaye",
-      logo: { "@type": "ImageObject", url: `${SITE_URL}${touhfayeLogo.src}` },
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.png` },
     },
     ...(event.coverImage ? { image: event.coverImage } : {}),
     mainEntityOfPage: `${SITE_URL}/events/${event.slug}`,

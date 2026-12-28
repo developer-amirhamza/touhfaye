@@ -9,7 +9,6 @@ import AxiosToastError from '@/utils/AxiosToastError';
 import Loader from '@/app/(main)/components/UI/Loader';
 import FaqAccordion, { FaqItem } from '@/app/(main)/components/UI/FaqAccordion';
 import { SITE_URL } from '@/utils/siteConfig';
-import touhfayeLogo from '@/assets/touhfaye-logo.png';
 import { useTranslation } from '@/i18n/useTranslation';
 
 interface Blog {
@@ -107,7 +106,7 @@ const BlogDetailPage = () => {
     publisher: {
       "@type": "Organization",
       name: "Touhfaye",
-      logo: { "@type": "ImageObject", url: `${SITE_URL}${touhfayeLogo.src}` },
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.png` },
     },
     datePublished: blog.publishedAt,
     dateModified: blog.updatedAt || blog.publishedAt,

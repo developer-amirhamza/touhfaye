@@ -2,7 +2,8 @@
 import Image from 'next/image'
 import React, { useEffect, useState, useRef } from 'react'
 import { FaBars, FaTimes, FaChevronDown, FaTruck, FaRegUser, FaSearch } from 'react-icons/fa'
-import logo from "@/assets/touhfaye-logo.png"
+import logoFull from "@/assets/logo/logo-header.png"
+import logoWordmark from "@/assets/logo/logo-wordmark-light.png"
 import { BsBagFill } from 'react-icons/bs'
 import { useRouter } from 'next/navigation'
 import { useDispatch, useSelector } from 'react-redux'
@@ -119,7 +120,7 @@ const Header = () => {
 
             {/* Main navbar */}
             <div className="bg-background/85  w-full backdrop-blur-lg border-b border-primary-hover">
-                <div className="max-w-[1240px] mx-auto w-full grid grid-cols-[auto_1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center gap-8 px-4 sm:px-7 py-3">
+                <div className="max-w-[1240px] mx-auto w-full grid grid-cols-[auto_1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-8 px-4 sm:px-7 py-3">
 
                     {/* Left — mobile menu toggle + nav links */}
                     <div className="flex items-center gap-1 justify-self-start">
@@ -202,15 +203,21 @@ const Header = () => {
                     {/* Center — logo */}
                     <Link href="/" aria-label="Touhfaye" className="shrink-0 flex items-center justify-self-center rounded-sm">
                         <Image
-                            src={logo}
-                            alt="Touhfaye"
-                            className="h-14 w-auto object-contain"
+                            src={logoFull}
+                            alt="Touhfaye — Scented Candles"
+                            className="hidden sm:block h-12 lg:h-14 w-auto object-contain"
+                            priority
+                        />
+                        <Image
+                            src={logoWordmark}
+                            alt="Touhfaye — Scented Candles"
+                            className="sm:hidden w-full max-w-[160px] h-auto object-contain"
                             priority
                         />
                     </Link>
 
                     {/* Right — icon actions */}
-                    <div className="flex items-center gap-1 justify-self-end shrink-0 text-paragraph">
+                    <div className="flex items-center sm:gap-1 justify-self-end shrink-0 text-paragraph">
                         <button
                             onClick={() => setTrackOrderOpen(true)}
                             title={t('header.trackOrder')}
